@@ -70,10 +70,49 @@ mark{background:#f7e7a8;border-radius:3px;padding:0 2px}
 .note{background:#fff8e1;border:1px solid var(--gold);border-radius:14px;padding:12px 16px;font-size:.95rem;margin-top:14px}
 footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 14px 40px;border-top:1px solid var(--line)}
 .loading{text-align:center;padding:50px 0;color:var(--green);font-size:1.15rem}
-@media(max-width:560px){header h1{font-size:1.45rem}.ar{font-size:1.45rem}nav button{padding:4px 12px;font-size:.95rem}}
+/* login gate */
+#loginGate{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,var(--green),#072a1f);display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#loginGate.on{display:flex}
+.gatecard{background:var(--cream);border:2px solid var(--gold);border-radius:20px;max-width:440px;width:100%;text-align:center;padding:28px 24px 22px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.gatecard .bismillah{font-family:'Amiri Quran',serif;font-size:1.4rem;color:var(--green2)}
+.gatecard h1{color:var(--green);font-size:1.55rem;line-height:1.9;margin-top:4px}
+.gatecard .sub{color:var(--muted);font-size:.95rem}
+.gatecard label{display:block;text-align:right;color:var(--green);font-weight:600;margin-top:14px}
+.gatecard input{width:100%;font-family:inherit;font-size:1.1rem;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;line-height:1.9;margin-top:2px}
+.gatecard input:focus{outline:2px solid var(--gold)}
+.gatecard input[type=tel]{direction:ltr;text-align:center;letter-spacing:1px}
+.gatecard .btn{width:100%;margin-top:18px;font-size:1.15rem;padding:8px 20px}
+.gatecard .credit{margin-top:16px;color:#7a5f10;font-size:.85rem}
+.gatecard .credit .ltr{direction:ltr;font-family:Georgia,serif;letter-spacing:.5px}
+#gateErr{color:#b3261e;font-size:.92rem;min-height:1.9em}
+/* ayah verify */
+.verifybtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.verifybtns .btn{flex:1;min-width:150px;font-size:1.05rem;padding:10px 16px}
+#verifyPreview{max-width:100%;border-radius:14px;border:1px solid var(--line);margin-top:14px;display:none}
+#verifyResult{margin-top:14px}
+.verdict{border-radius:14px;padding:14px 16px;margin-top:10px}
+.verdict.ok{background:#eef6f0;border:1.5px solid var(--green2)}
+.verdict.no{background:#fdf0ef;border:1.5px solid #d8a09c}
+.verdict h3{color:var(--green);font-size:1.15rem}
+.verdict.no h3{color:#8c2b24}
+@media(max-width:560px){header h1{font-size:1.45rem}.ar{font-size:1.45rem}nav button{padding:4px 12px;font-size:.95rem}nav{flex-wrap:wrap}}
 </style>
 </head>
 <body>
+<div id="loginGate">
+  <div class="gatecard">
+    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <h1>قرآن و وظائفِ نبوی صلى الله عليه وآله وسلم</h1>
+    <div class="sub">نورِ قرآن — تلاوت، ترجمہ اور وظائفِ نبوی صلى الله عليه وآله وسلم<br>السلام علیکم! داخل ہونے کے لیے اپنا نام اور موبائل نمبر لکھیں</div>
+    <label for="gateName">نام</label>
+    <input id="gateName" type="text" autocomplete="name" placeholder="اپنا نام لکھیں">
+    <label for="gateMobile">موبائل نمبر</label>
+    <input id="gateMobile" type="tel" autocomplete="tel" inputmode="tel" placeholder="0300 0000000">
+    <div id="gateErr"></div>
+    <button class="btn gold" onclick="gateEnter()">داخل ہوں</button>
+    <div class="credit"><span class="ltr">by Rao Tarique Nazar &middot; feesabilillah</span><br>طالبِ دعا: راؤ طارق نذر راجپوت</div>
+  </div>
+</div>
 <header>
   <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <h1>قرآن و وظائفِ نبوی صلى الله عليه وآله وسلم</h1>
@@ -84,6 +123,7 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 14px 4
   <button id="tab-home" class="active" onclick="show('home')">قرآن پاک</button>
   <button id="tab-search" onclick="show('search')">تلاش (Search)</button>
   <button id="tab-wazaif" onclick="show('wazaif')">وظائف</button>
+  <button id="tab-verify" onclick="show('verify')">آیت کی تصدیق</button>
   <button id="tab-reader" style="display:none" onclick="show('reader')">سورۃ</button>
 </nav>
 <main>
@@ -129,6 +169,21 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 14px 4
     <div class="tools" id="readerNav"></div>
   </section>
 
+  <section id="view-verify" class="view">
+    <div class="searchbox">
+      <h2>آیت کی تصدیق</h2>
+      <p>کہیں لکھی ہوئی آیت کی تصویر کھینچیں یا گیلری سے چنیں۔ ایپ تصویر سے عربی متن پڑھ کر قرآن پاک کے اصل متن سے ملائے گی اور بتائے گی کہ یہ آیت کس سورۃ کی کون سی آیت ہے — یا اگر اس صورت میں قرآن پاک میں نہ ملے تو وہ بھی صاف بتا دے گی۔</p>
+      <div class="verifybtns">
+        <button class="btn gold" onclick="document.getElementById('verifyCam').click()">📷 کیمرے سے تصویر لیں</button>
+        <button class="btn" onclick="document.getElementById('verifyFile').click()">🖼 گیلری سے چنیں</button>
+      </div>
+      <input id="verifyCam" type="file" accept="image/*" capture="environment" style="display:none" onchange="verifyPhoto(this)">
+      <input id="verifyFile" type="file" accept="image/*" style="display:none" onchange="verifyPhoto(this)">
+      <img id="verifyPreview" alt="">
+      <div id="verifyResult"></div>
+    </div>
+  </section>
+
   <section id="view-wazaif" class="view">
     <div class="note">تمام وظائف صرف <b>صحیح بخاری</b> اور <b>صحیح مسلم</b> سے لیے گئے ہیں۔ ہر وظیفے کے ساتھ کتاب اور حدیث نمبر دیا گیا ہے تاکہ آپ خود تصدیق کر سکیں۔</div>
     <div id="wazaifList"></div>
@@ -147,7 +202,7 @@ const urduNum=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 function show(v){
   document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
   $('view-'+v).classList.add('on');
-  ['home','search','wazaif','reader'].forEach(t=>{const b=$('tab-'+t); if(b)b.classList.toggle('active',t===v);});
+  ['home','search','wazaif','verify','reader'].forEach(t=>{const b=$('tab-'+t); if(b)b.classList.toggle('active',t===v);});
   window.scrollTo({top:0});
 }
 
@@ -322,6 +377,172 @@ function renderWazaif(){
        <span class="wref">حوالہ: ${w.ref}</span><span class="wrep">${w.repeat||''}</span>
       </div>`).join('')
   ).join('');
+}
+
+/* ---------- login gate (phase 2) ---------- */
+const WORKER='https://quran-wazaif.socialmart-pak.workers.dev';
+function postLogin(name, mobile){
+  return fetch(WORKER+'/login',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:name, mobile:mobile})
+  }).then(r=>{ if(!r.ok) throw new Error('login '+r.status); });
+}
+function gateEnter(){
+  const name=$('gateName').value.trim();
+  const mobile=$('gateMobile').value.trim();
+  if(!name){ $('gateErr').textContent='براہ کرم اپنا نام لکھیں۔'; $('gateName').focus(); return; }
+  if(mobile.replace(/\D/g,'').length<10){ $('gateErr').textContent='براہ کرم درست موبائل نمبر لکھیں۔'; $('gateMobile').focus(); return; }
+  try{ localStorage.setItem('qw_visitor', JSON.stringify({name:name, mobile:mobile})); }catch(e){}
+  $('loginGate').classList.remove('on');
+  // Never block reading: if the worker is unreachable, enter anyway and retry next visit.
+  postLogin(name, mobile).then(()=>{
+    try{ localStorage.removeItem('qw_login_pending'); }catch(e){}
+  }).catch(()=>{
+    try{ localStorage.setItem('qw_login_pending','1'); }catch(e){}
+  });
+}
+(function initGate(){
+  let visitor=null;
+  try{ visitor=JSON.parse(localStorage.getItem('qw_visitor')||'null'); }catch(e){}
+  if(visitor && visitor.name && visitor.mobile){
+    let pending=false;
+    try{ pending=localStorage.getItem('qw_login_pending')==='1'; }catch(e){}
+    if(pending){
+      postLogin(visitor.name, visitor.mobile).then(()=>{
+        try{ localStorage.removeItem('qw_login_pending'); }catch(e){}
+      }).catch(()=>{});
+    }
+  }else{
+    $('loginGate').classList.add('on');
+    setTimeout(()=>{ try{ $('gateName').focus(); }catch(e){} }, 300);
+  }
+  ['gateName','gateMobile'].forEach(id=>{
+    $(id).addEventListener('keydown', e=>{ if(e.key==='Enter') gateEnter(); });
+  });
+})();
+
+/* ---------- ayah verify (phase 2) ----------
+   The worker/AI only READS the Arabic text from the photo.
+   The verdict comes ONLY from matching that text against the bundled quran.json. */
+function normAr(t){
+  return (t||'')
+    .replace(/﻿/g,'')                                   // BOM
+    .replace(/ـ/g,'')                                   // tatweel
+    .replace(/[ً-ٰٟۖ-ۭ]/g,'')            // harakat / Quranic marks / dagger alef
+    .replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/ی/g,'ي').replace(/ک/g,'ك').replace(/ہ/g,'ه').replace(/ے/g,'ي')
+    .replace(/ا/g,'')                                   // alef: Uthmani dagger-alef vs plain spelling (العالمين/العلمين)
+    .replace(/[^ء-ي\s]/g,' ')                           // keep Arabic letters only
+    .replace(/\s+/g,' ').trim();
+}
+let ayahIndex=null;
+function buildAyahIndex(){
+  if(ayahIndex || !Q) return;
+  ayahIndex=[];
+  for(const s of Q.surahs){
+    s.ayahs.forEach((a,i)=>{
+      const n=normAr(a.a);
+      ayahIndex.push({s:s, ayah:i+1, a:a, n:n, words:n?n.split(' '):[]});
+    });
+  }
+}
+function longestRun(ew, aw){
+  // longest contiguous word sequence common to both
+  let best=0;
+  for(let i=0;i<ew.length;i++){
+    for(let j=0;j<aw.length;j++){
+      if(ew[i]!==aw[j]) continue;
+      let k=0;
+      while(i+k<ew.length && j+k<aw.length && ew[i+k]===aw[j+k]) k++;
+      if(k>best) best=k;
+    }
+  }
+  return best;
+}
+function matchAyah(extracted){
+  buildAyahIndex();
+  const e=normAr(extracted);
+  if(!e || !ayahIndex) return {found:false, extracted:extracted};
+  const ew=e.split(' ');
+  // 1) exact ayah, or photo text fully inside one ayah, or one/more full ayahs inside photo text
+  const exact=ayahIndex.filter(x=>x.n===e);
+  if(exact.length) return {found:true, matches:exact.slice(0,5), extracted:extracted};
+  if(ew.length>=3){
+    const inside=ayahIndex.filter(x=>x.n.includes(e));
+    if(inside.length) return {found:true, matches:inside.slice(0,5), extracted:extracted, partial:true};
+  }
+  const contained=ayahIndex.filter(x=>x.words.length>=3 && e.includes(x.n));
+  if(contained.length) return {found:true, matches:contained.slice(0,5), extracted:extracted};
+  // 2) strict fuzzy: a long contiguous run of the photo's words inside one ayah
+  //    (covers small OCR slips; threshold kept high so a wrong ayah is never declared genuine)
+  if(ew.length>=4){
+    let best=null, bestRun=0;
+    for(const x of ayahIndex){
+      const run=longestRun(ew, x.words);
+      if(run>bestRun){ bestRun=run; best=x; }
+    }
+    if(best && bestRun>=4 && bestRun/ew.length>=0.7){
+      return {found:true, matches:[best], extracted:extracted, partial:true};
+    }
+  }
+  return {found:false, extracted:extracted};
+}
+function escHtml(t){
+  return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+async function verifyPhoto(input){
+  const file=input.files && input.files[0];
+  input.value='';
+  if(!file) return;
+  const box=$('verifyResult');
+  const img=$('verifyPreview');
+  img.src=URL.createObjectURL(file);
+  img.style.display='block';
+  if(!Q){ box.innerHTML='<div class="countline">قرآن پاک ابھی لوڈ ہو رہا ہے، تھوڑی دیر بعد دوبارہ کوشش کریں۔</div>'; return; }
+  box.innerHTML='<div class="countline">تصویر سے آیت پڑھی جا رہی ہے، ذرا انتظار کریں…</div>';
+  try{
+    const dataUrl=await new Promise((res,rej)=>{
+      const r=new FileReader();
+      r.onload=()=>res(r.result);
+      r.onerror=rej;
+      r.readAsDataURL(file);
+    });
+    const base64=String(dataUrl).split(',')[1]||'';
+    const resp=await fetch(WORKER+'/verify-ayah',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({image:base64, mime:file.type||'image/jpeg'})
+    });
+    if(!resp.ok) throw new Error('verify '+resp.status);
+    const data=await resp.json();
+    const extracted=(data && data.arabic ? data.arabic : '').trim();
+    if(!extracted){
+      box.innerHTML='<div class="verdict no"><h3>تصویر میں عربی آیت نہیں پڑھی جا سکی</h3>'+
+        '<div class="ur">براہ کرم آیت کی صاف اور قریب سے تصویر لیں، پھر دوبارہ کوشش کریں۔</div></div>';
+      return;
+    }
+    const verdict=matchAyah(extracted);
+    if(verdict.found){
+      box.innerHTML='<div class="verdict ok"><h3>✅ یہ آیت قرآن پاک میں موجود ہے</h3>'+
+        verdict.matches.map(m=>
+          `<div class="match" onclick="openSurah(${m.s.n},${m.ayah})">
+             <div class="ref">${m.s.name} — آیت ${urduNum(m.ayah)}</div>
+             <div class="ar">${m.a.a}</div>
+             <div class="ur">${m.a.u}</div>
+           </div>`).join('')+
+        '<div class="ur" style="margin-top:8px">آیت پر کلک کریں تو سورۃ کھل جائے گی۔</div></div>';
+    }else{
+      box.innerHTML='<div class="verdict no"><h3>❌ یہ آیت قرآن پاک میں اس صورت میں نہیں ملی</h3>'+
+        '<div class="ur">تصویر سے یہ متن پڑھا گیا:</div>'+
+        '<div class="ar">'+escHtml(extracted)+'</div>'+
+        '<div class="ur">ممکن ہے تصویر دھندلی ہو یا لکھائی میں فرق ہو — صاف تصویر سے دوبارہ کوشش کریں۔ اگر پھر بھی نہ ملے تو اس عبارت کو آیت سمجھ کر آگے نہ بڑھائیں۔</div></div>';
+    }
+  }catch(err){
+    box.innerHTML='<div class="verdict no"><h3>تصدیق نہیں ہو سکی</h3>'+
+      '<div class="ur">انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔</div></div>';
+  }
 }
 
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
