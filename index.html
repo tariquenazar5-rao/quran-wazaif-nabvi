@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قرآن و وظائفِ نبوی صلى الله عليه وآله وسلم</title>
+<meta name="description" content="نورِ قرآن — تلاوت، ترجمہ اور وظائفِ نبوی صلى الله عليه وآله وسلم۔ قرآن پاک عربی متن، مولانا مودودی اردو ترجمہ، آڈیو تلاوت اور صحیح بخاری و صحیح مسلم کے مستند وظائف۔">
+<meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0b3d2e;--green2:#116149;--gold:#c9a227;--gold2:#e6c85c;--cream:#faf6ec;--card:#fffdf6;--ink:#1d2b24;--muted:#6b7a70;--line:#e5dcc4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Nastaliq Urdu',serif;background:var(--cream);color:var(--ink);line-height:2}
+header{background:linear-gradient(160deg,var(--green),#072a1f);color:#fff;text-align:center;padding:28px 16px 20px;border-bottom:4px solid var(--gold)}
+header .bismillah{font-family:'Amiri Quran',serif;font-size:1.5rem;color:var(--gold2)}
+header h1{font-size:1.9rem;line-height:1.9;margin-top:6px}
+header .sub{color:#d8e8dd;font-size:1.05rem}
+header .credit{color:var(--gold2);font-size:.8rem;direction:ltr;font-family:Georgia,serif;letter-spacing:.5px}
+nav{position:sticky;top:0;z-index:20;background:var(--green);display:flex;justify-content:center;gap:6px;padding:8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+nav button{font-family:inherit;font-size:1rem;background:transparent;color:#d8e8dd;border:1px solid rgba(201,162,39,.5);border-radius:999px;padding:4px 18px;cursor:pointer;line-height:1.9}
+nav button.active{background:var(--gold);color:var(--green);font-weight:700}
+main{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+.view{display:none}.view.on{display:block}
+.searchbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(11,61,46,.06)}
+.searchbox h2{color:var(--green);font-size:1.25rem}
+.searchbox p{color:var(--muted);font-size:.92rem}
+.srow{display:flex;gap:8px;margin-top:10px}
+.srow input{flex:1;font-family:inherit;font-size:1.1rem;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;line-height:1.9;min-width:0}
+.srow input:focus{outline:2px solid var(--gold)}
+.btn{font-family:inherit;font-size:1rem;background:var(--green2);color:#fff;border:none;border-radius:12px;padding:6px 20px;cursor:pointer;line-height:1.9}
+.btn.gold{background:var(--gold);color:var(--green);font-weight:700}
+.btn:active{transform:scale(.98)}
+.chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-family:inherit;font-size:.9rem;background:#eef3ec;border:1px solid var(--line);border-radius:999px;padding:2px 14px;cursor:pointer;line-height:1.9}
+#searchResult{margin-top:14px}
+.countline{background:#eef6f0;border:1px solid #cfe3d4;border-radius:12px;padding:10px 14px;color:var(--green);font-weight:600}
+.match{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px;cursor:pointer}
+.match:hover{border-color:var(--gold)}
+.match .ref{color:var(--green2);font-weight:700;font-size:.95rem}
+.ar{font-family:'Amiri Quran',serif;font-size:1.65rem;line-height:2.3;text-align:right}
+.ur{color:#33443a;font-size:1.02rem}
+mark{background:#f7e7a8;border-radius:3px;padding:0 2px}
+.continue{margin-top:16px;background:linear-gradient(140deg,var(--green2),var(--green));color:#fff;border-radius:16px;padding:14px 18px;display:none;cursor:pointer}
+.continue b{color:var(--gold2)}
+.surahgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:16px}
+.surahcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.surahcard:hover{border-color:var(--gold)}
+.snum{flex:none;width:42px;height:42px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--green);font-weight:700;background:#fbf3d9}
+.surahcard .sname{font-family:'Amiri Quran',serif;font-size:1.35rem;line-height:1.8}
+.surahcard .smeta{color:var(--muted);font-size:.82rem;line-height:1.7}
+.readerhead{text-align:center;padding:10px 0 4px}
+.readerhead h2{font-family:'Amiri Quran',serif;font-size:2rem;color:var(--green);line-height:1.9}
+.readerhead .meta{color:var(--muted);font-size:.92rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.tools button{font-family:inherit;font-size:.95rem;background:#fff;border:1.5px solid var(--gold);color:var(--green);border-radius:999px;padding:3px 16px;cursor:pointer;line-height:1.9}
+.ayah{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
+.ayah.flash{border-color:var(--gold);box-shadow:0 0 0 3px #f3e3a1}
+.ayah .ahead{display:flex;justify-content:space-between;align-items:center}
+.ayah .anum{background:var(--green);color:var(--gold2);border-radius:999px;padding:0 14px;font-size:.9rem;line-height:1.9}
+.playbtn{font-family:inherit;background:#eef3ec;border:1px solid var(--line);border-radius:999px;padding:2px 16px;cursor:pointer;font-size:.92rem;line-height:1.9;color:var(--green)}
+.playbtn.playing{background:var(--gold);color:var(--green);font-weight:700}
+.cathead{color:var(--green);font-size:1.35rem;margin:26px 0 4px;border-bottom:2px solid var(--gold);padding-bottom:4px}
+.wazifa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
+.wazifa h3{color:var(--green2);font-size:1.15rem}
+.wazifa .wref{display:inline-block;margin-top:8px;background:#fbf3d9;border:1px solid var(--gold);color:#7a5f10;border-radius:999px;padding:0 14px;font-size:.88rem;line-height:1.9}
+.wazifa .wrep{color:var(--muted);font-size:.9rem;margin-inline-start:8px}
+.note{background:#fff8e1;border:1px solid var(--gold);border-radius:14px;padding:12px 16px;font-size:.95rem;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 14px 40px;border-top:1px solid var(--line)}
+.loading{text-align:center;padding:50px 0;color:var(--green);font-size:1.15rem}
+@media(max-width:560px){header h1{font-size:1.45rem}.ar{font-size:1.45rem}nav button{padding:4px 12px;font-size:.95rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <h1>قرآن و وظائفِ نبوی صلى الله عليه وآله وسلم</h1>
+  <div class="sub">نورِ قرآن — تلاوت، ترجمہ اور وظائفِ نبوی صلى الله عليه وآله وسلم</div>
+  <div class="credit">by Rao Tarique Nazar &middot; feesabilillah</div>
+</header>
+<nav>
+  <button id="tab-home" class="active" onclick="show('home')">قرآن پاک</button>
+  <button id="tab-search" onclick="show('search')">تلاش (Search)</button>
+  <button id="tab-wazaif" onclick="show('wazaif')">وظائف</button>
+  <button id="tab-reader" style="display:none" onclick="show('reader')">سورۃ</button>
+</nav>
+<main>
+  <div id="loading" class="loading">قرآن پاک لوڈ ہو رہا ہے…</div>
+
+  <section id="view-home" class="view">
+    <div class="continue" id="continueBox" onclick="continueReading()"></div>
+    <div class="surahgrid" id="surahGrid"></div>
+  </section>
+
+  <section id="view-search" class="view">
+    <div class="searchbox">
+      <h2>قرآن پاک میں تلاش کریں</h2>
+      <p>کوئی لفظ یا موضوع لکھیں یا مائیک سے بولیں — یہ صرف قرآن پاک سے ڈھونڈ کر دے گا: لفظ کتنی بار آیا ہے، کن سورتوں اور کن آیات میں ہے۔ مثال: شیطان، طلاق، ابو لہب، محمد</p>
+      <div class="srow">
+        <input id="q" type="text" placeholder="لفظ لکھیں… مثلاً شیطان" onkeydown="if(event.key==='Enter')doSearch()">
+        <button class="btn" id="micBtn" onclick="voiceSearch()" title="بول کر تلاش کریں">🎤</button>
+        <button class="btn gold" onclick="doSearch()">تلاش</button>
+      </div>
+      <div class="chips">
+        <button onclick="quick('شیطان')">شیطان</button>
+        <button onclick="quick('طلاق')">طلاق</button>
+        <button onclick="quick('ابو لہب')">ابو لہب</button>
+        <button onclick="quick('محمد')">محمد</button>
+        <button onclick="quick('نماز')">نماز</button>
+        <button onclick="quick('رحمت')">رحمت</button>
+      </div>
+      <div id="searchResult"></div>
+    </div>
+  </section>
+
+  <section id="view-reader" class="view">
+    <div class="readerhead">
+      <h2 id="rTitle"></h2>
+      <div class="meta" id="rMeta"></div>
+    </div>
+    <div class="tools">
+      <button onclick="show('home')">← تمام سورتیں</button>
+      <button id="playSurahBtn" onclick="playSurah()">▶ پوری سورۃ سنیں</button>
+      <button onclick="downloadSurah()">⬇ آف لائن کے لیے ڈاؤن لوڈ</button>
+    </div>
+    <div id="ayahList"></div>
+    <div class="tools" id="readerNav"></div>
+  </section>
+
+  <section id="view-wazaif" class="view">
+    <div class="note">تمام وظائف صرف <b>صحیح بخاری</b> اور <b>صحیح مسلم</b> سے لیے گئے ہیں۔ ہر وظیفے کے ساتھ کتاب اور حدیث نمبر دیا گیا ہے تاکہ آپ خود تصدیق کر سکیں۔</div>
+    <div id="wazaifList"></div>
+  </section>
+</main>
+<footer>
+  قرآن پاک: عربی متن (رسم عثمانی) — اردو ترجمہ: مولانا سید ابوالاعلیٰ مودودیؒ<br>
+  تلاوت: مشاری راشد العفاسی &middot; یہ ایپ فی سبیل اللہ ہے، دعاؤں میں یاد رکھیں
+</footer>
+
+<script>
+let Q=null, W=null, curSurah=null, audio=new Audio(), playingG=null, surahQueue=[];
+const $=id=>document.getElementById(id);
+const urduNum=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+
+function show(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
+  $('view-'+v).classList.add('on');
+  ['home','search','wazaif','reader'].forEach(t=>{const b=$('tab-'+t); if(b)b.classList.toggle('active',t===v);});
+  window.scrollTo({top:0});
+}
+
+async function load(){
+  const [q,w]=await Promise.all([
+    fetch('data/quran.json').then(r=>r.json()),
+    fetch('wazaif.json').then(r=>r.json()).catch(()=>null)
+  ]);
+  Q=q; W=w;
+  $('loading').style.display='none';
+  renderSurahs(); renderWazaif(); renderContinue();
+  show('home');
+}
+
+function renderSurahs(){
+  $('surahGrid').innerHTML=Q.surahs.map(s=>
+    `<div class="surahcard" onclick="openSurah(${s.n})">
+       <div class="snum">${urduNum(s.n)}</div>
+       <div><div class="sname">${s.name}</div>
+       <div class="smeta">${s.en} &middot; آیات ${urduNum(s.count)} &middot; ${s.rev==='Meccan'?'مکی':'مدنی'}</div></div>
+     </div>`).join('');
+}
+
+function renderContinue(){
+  try{
+    const lr=JSON.parse(localStorage.getItem('lastRead')||'null');
+    if(lr && Q.surahs[lr.s-1]){
+      const s=Q.surahs[lr.s-1];
+      $('continueBox').style.display='block';
+      $('continueBox').innerHTML=`<b>وہیں سے آگے پڑھیں جہاں چھوڑا تھا:</b> ${s.name} — آیت ${urduNum(lr.a)}`;
+    }
+  }catch(e){}
+}
+function continueReading(){
+  const lr=JSON.parse(localStorage.getItem('lastRead')||'null');
+  if(lr) openSurah(lr.s, lr.a);
+}
+
+function openSurah(n, ayahNum){
+  curSurah=Q.surahs[n-1];
+  stopAudio();
+  $('tab-reader').style.display='';
+  $('rTitle').textContent=curSurah.name;
+  $('rMeta').textContent=`سورۃ نمبر ${urduNum(curSurah.n)} · ${curSurah.en} (${curSurah.meaning}) · آیات ${urduNum(curSurah.count)} · ${curSurah.rev==='Meccan'?'مکی':'مدنی'} · ترجمہ: مولانا مودودیؒ`;
+  $('ayahList').innerHTML=curSurah.ayahs.map((a,i)=>
+    `<div class="ayah" id="ayah-${i+1}">
+       <div class="ahead"><span class="anum">آیت ${urduNum(i+1)}</span>
+       <button class="playbtn" id="play-${a.g}" onclick="playAyah(${a.g})">▶ تلاوت سنیں</button></div>
+       <div class="ar">${a.a}</div>
+       <div class="ur">${a.u}</div>
+     </div>`).join('');
+  let nav='';
+  if(n>1) nav+=`<button onclick="openSurah(${n-1})">← پچھلی سورۃ</button>`;
+  if(n<114) nav+=`<button onclick="openSurah(${n+1})">اگلی سورۃ →</button>`;
+  $('readerNav').innerHTML=nav;
+  show('reader');
+  if(ayahNum){
+    const el=$('ayah-'+ayahNum);
+    if(el){ setTimeout(()=>{el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('flash');},80); }
+  }
+  localStorage.setItem('lastRead', JSON.stringify({s:n, a:ayahNum||1}));
+  renderContinue();
+}
+
+/* ---------- audio ---------- */
+function audioUrl(g){ return `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${g}.mp3`; }
+function setPlayUI(){
+  document.querySelectorAll('.playbtn').forEach(b=>{b.classList.remove('playing'); b.textContent='▶ تلاوت سنیں';});
+  if(playingG){ const b=$('play-'+playingG); if(b){b.classList.add('playing'); b.textContent='⏸ روکیں';} }
+  $('playSurahBtn').textContent = surahQueue.length? '⏸ تلاوت روکیں' : '▶ پوری سورۃ سنیں';
+}
+function stopAudio(){ audio.pause(); playingG=null; surahQueue=[]; setPlayUI(); }
+function playAyah(g){
+  if(playingG===g && !audio.paused){ stopAudio(); return; }
+  surahQueue=[]; playingG=g; audio.src=audioUrl(g); audio.play(); setPlayUI();
+}
+function playSurah(){
+  if(surahQueue.length){ stopAudio(); return; }
+  surahQueue=curSurah.ayahs.map(a=>a.g);
+  nextInQueue();
+}
+function nextInQueue(){
+  if(!surahQueue.length){ playingG=null; setPlayUI(); return; }
+  playingG=surahQueue.shift();
+  audio.src=audioUrl(playingG); audio.play(); setPlayUI();
+  const idx=curSurah.ayahs.findIndex(a=>a.g===playingG);
+  const el=$('ayah-'+(idx+1));
+  if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+  localStorage.setItem('lastRead', JSON.stringify({s:curSurah.n, a:idx+1}));
+}
+audio.addEventListener('ended', ()=>{ if(surahQueue.length) nextInQueue(); else {playingG=null; setPlayUI();} });
+
+function downloadSurah(){
+  const s=curSurah;
+  let txt=`${s.name} (${s.en}) — سورۃ نمبر ${s.n}\nترجمہ: مولانا سید ابوالاعلیٰ مودودیؒ\n\n`;
+  s.ayahs.forEach((a,i)=>{ txt+=`(${i+1}) ${a.a}\n${a.u}\n\n`; });
+  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`surah-${s.n}-${s.en}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- search (search-only, no religious answers) ---------- */
+function norm(t){
+  return (t||'')
+    .replace(/[ً-ٰٟۖ-ۭ]/g,'')          // tashkeel / Quranic marks
+    .replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/ی/g,'ي').replace(/ک/g,'ك').replace(/ہ/g,'ه').replace(/ے/g,'ي')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ٰ/g,'')
+    .toLowerCase();
+}
+function countOcc(hay, needle){
+  if(!needle) return 0;
+  let c=0,i=0;
+  while((i=hay.indexOf(needle,i))!==-1){ c++; i+=needle.length; }
+  return c;
+}
+function quick(w){ $('q').value=w; doSearch(); }
+function doSearch(){
+  const raw=$('q').value.trim();
+  const box=$('searchResult');
+  if(!raw){ box.innerHTML=''; return; }
+  const needles=[norm(raw)];
+  const joined=norm(raw).replace(/\s+/g,'');
+  if(joined!==needles[0]) needles.push(joined);
+  let totalOcc=0, matches=[];
+  for(const s of Q.surahs){
+    s.ayahs.forEach((a,i)=>{
+      const na=norm(a.a), nu=norm(a.u);
+      let occ=0;
+      for(const nd of needles) occ=Math.max(occ, countOcc(na,nd)+countOcc(nu,nd));
+      if(occ>0){ totalOcc+=occ; matches.push({s:s, ayah:i+1, a:a, occ:occ}); }
+    });
+  }
+  if(!matches.length){
+    box.innerHTML=`<div class="countline">”${raw}“ قرآن پاک میں اس صورت میں نہیں ملا۔ لفظ کی املا بدل کر دیکھیں، مثلاً عربی صورت میں لکھیں۔</div>`;
+    return;
+  }
+  const surahSet=new Set(matches.map(m=>m.s.n));
+  let html=`<div class="countline">”${raw}“ قرآن پاک میں <b>${urduNum(totalOcc)} بار</b> آیا ہے — ${urduNum(matches.length)} آیات میں، ${urduNum(surahSet.size)} سورتوں میں۔ کسی آیت پر کلک کریں تو سورۃ کھل جائے گی۔</div>`;
+  html+=matches.slice(0,300).map(m=>
+    `<div class="match" onclick="openSurah(${m.s.n},${m.ayah})">
+       <div class="ref">${m.s.name} — آیت ${urduNum(m.ayah)}${m.occ>1?` (اس آیت میں ${urduNum(m.occ)} بار)`:''}</div>
+       <div class="ar">${m.a.a}</div>
+       <div class="ur">${m.a.u}</div>
+     </div>`).join('');
+  if(matches.length>300) html+=`<div class="countline">پہلی ۳۰۰ آیات دکھائی گئی ہیں، کل ${urduNum(matches.length)} آیات ہیں۔</div>`;
+  box.innerHTML=html;
+}
+function voiceSearch(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ alert('اس براؤزر میں آواز سے تلاش دستیاب نہیں، لفظ لکھ کر تلاش کریں۔'); return; }
+  const r=new SR(); r.lang='ur-PK'; r.interimResults=false;
+  $('micBtn').textContent='🔴';
+  r.onresult=e=>{ $('q').value=e.results[0][0].transcript.trim(); $('micBtn').textContent='🎤'; doSearch(); };
+  r.onerror=()=>{ $('micBtn').textContent='🎤'; };
+  r.onend=()=>{ $('micBtn').textContent='🎤'; };
+  r.start();
+}
+
+/* ---------- wazaif ---------- */
+function renderWazaif(){
+  if(!W){ $('wazaifList').innerHTML='<div class="note">وظائف لوڈ نہیں ہو سکے۔</div>'; return; }
+  $('wazaifList').innerHTML=W.categories.map(c=>
+    `<h2 class="cathead">${c.title}</h2>`+c.items.map(w=>
+      `<div class="wazifa"><h3>${w.title}</h3>
+       <div class="ar">${w.arabic}</div>
+       <div class="ur">${w.urdu}</div>
+       <span class="wref">حوالہ: ${w.ref}</span><span class="wrep">${w.repeat||''}</span>
+      </div>`).join('')
+  ).join('');
+}
+
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+load();
+</script>
+</body>
+</html>
