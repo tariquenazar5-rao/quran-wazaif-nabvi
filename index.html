@@ -243,6 +243,7 @@ function continueReading(){
 
 function openSurah(n, ayahNum){
   curSurah=Q.surahs[n-1];
+  logEvent('surah', n+' '+curSurah.name);
   stopAudio();
   $('tab-reader').style.display='';
   $('rTitle').textContent=curSurah.name;
@@ -328,6 +329,7 @@ function doSearch(){
   const raw=$('q').value.trim();
   const box=$('searchResult');
   if(!raw){ box.innerHTML=''; return; }
+  logEvent('search', raw);
   const needles=[norm(raw)];
   const joined=norm(raw).replace(/\s+/g,'');
   if(joined!==needles[0]) needles.push(joined);
@@ -371,7 +373,7 @@ function renderWazaif(){
   if(!W){ $('wazaifList').innerHTML='<div class="note">وظائف لوڈ نہیں ہو سکے۔</div>'; return; }
   $('wazaifList').innerHTML=W.categories.map(c=>
     `<h2 class="cathead">${c.title}</h2>`+c.items.map(w=>
-      `<div class="wazifa"><h3>${w.title}</h3>
+      `<div class="wazifa" onclick="logEvent('wazifa', this.querySelector('h3').textContent)"><h3>${w.title}</h3>
        <div class="ar">${w.arabic}</div>
        <div class="ur">${w.urdu}</div>
        <span class="wref">حوالہ: ${w.ref}</span><span class="wrep">${w.repeat||''}</span>
@@ -381,6 +383,20 @@ function renderWazaif(){
 
 /* ---------- login gate (phase 2) ---------- */
 const WORKER='https://quran-wazaif.socialmart-pak.workers.dev';
+/* usage logging — fire-and-forget, kabhi UI block nahi karta */
+function logEvent(type, detail){
+  try{
+    let visitor=null;
+    try{ visitor=JSON.parse(localStorage.getItem('qw_visitor')||'null'); }catch(e){}
+    fetch(WORKER+'/log',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({type:type, detail:String(detail||''),
+        name:visitor?visitor.name:'', mobile:visitor?visitor.mobile:''}),
+      keepalive:true
+    }).catch(()=>{});
+  }catch(e){}
+}
 function postLogin(name, mobile){
   return fetch(WORKER+'/login',{
     method:'POST',
@@ -519,11 +535,13 @@ async function verifyPhoto(input){
     const data=await resp.json();
     const extracted=(data && data.arabic ? data.arabic : '').trim();
     if(!extracted){
+      logEvent('verify', 'unreadable');
       box.innerHTML='<div class="verdict no"><h3>تصویر میں عربی آیت نہیں پڑھی جا سکی</h3>'+
         '<div class="ur">براہ کرم آیت کی صاف اور قریب سے تصویر لیں، پھر دوبارہ کوشش کریں۔</div></div>';
       return;
     }
     const verdict=matchAyah(extracted);
+    logEvent('verify', verdict.found ? 'found' : 'not-found');
     if(verdict.found){
       box.innerHTML='<div class="verdict ok"><h3>✅ یہ آیت قرآن پاک میں موجود ہے</h3>'+
         verdict.matches.map(m=>
