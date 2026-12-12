@@ -448,7 +448,7 @@ async function neuralTtsBlob(text){
     resp=await fetch(WORKER+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({text:clean}),signal:ctl.signal});
   } finally { clearTimeout(to); }
-  if(!resp.ok) throw new Error('tts '+resp.status);
+  if(!resp.ok || !/audio/.test(resp.headers.get('content-type')||'')) throw new Error('tts '+resp.status);
   const blob=await resp.blob();
   if(!blob.size) throw new Error('tts empty');
   try{ if(cache&&cacheKey) await cache.put(cacheKey,new Response(blob.slice(),{headers:{'Content-Type':'audio/mpeg'}})); }catch(e){}
