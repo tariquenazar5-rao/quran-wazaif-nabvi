@@ -55,6 +55,10 @@ mark{background:#f7e7a8;border-radius:3px;padding:0 2px}
 .readerhead h2{font-family:'Amiri Quran',serif;font-size:2rem;color:var(--green);line-height:1.9}
 .readerhead .meta{color:var(--muted);font-size:.92rem}
 .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.transbox{background:var(--card);border:1.5px solid var(--gold);border-radius:16px;padding:12px 16px;margin-top:12px;text-align:center}
+.transbox label{font-weight:700;color:var(--green);font-size:1.05rem}
+.transbox select{font-family:inherit;font-size:1rem;line-height:1.9;padding:4px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:#33443a;max-width:100%;margin-top:6px}
+.transbox .src{font-size:.8rem;color:#7a8a7f;margin-top:6px}
 .tools button{font-family:inherit;font-size:.95rem;background:#fff;border:1.5px solid var(--gold);color:var(--green);border-radius:999px;padding:3px 16px;cursor:pointer;line-height:1.9}
 .ayah{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
 .ayah.flash{border-color:var(--gold);box-shadow:0 0 0 3px #f3e3a1}
@@ -160,6 +164,17 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 14px 4
       <h2 id="rTitle"></h2>
       <div class="meta" id="rMeta"></div>
     </div>
+    <div class="transbox">
+      <label for="transSel">ترجمہ منتخب کریں</label><br>
+      <select id="transSel" onchange="setTranslation(this.value)">
+        <option value="maududi">مولانا مودودی</option>
+        <option value="kanzuliman">کنزالایمان — امام احمد رضا خان (بریلوی)</option>
+        <option value="mahmudhasan">شیخ الہند مولانا محمود الحسن (دیوبند)</option>
+        <option value="junagarhi">مولانا محمد جوناگڑھی (اہل حدیث)</option>
+        <option value="jawadi">علامہ سید ذیشان حیدر جوادی (اہل تشیع)</option>
+      </select>
+      <div class="src" id="transSrc"></div>
+    </div>
     <div class="tools">
       <button onclick="show('home')">← تمام سورتیں</button>
       <button id="playSurahBtn" onclick="playSurah()">▶ پوری سورۃ سنیں</button>
@@ -190,7 +205,7 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 14px 4
   </section>
 </main>
 <footer>
-  قرآن پاک: عربی متن (رسم عثمانی) — اردو ترجمہ: مولانا سید ابوالاعلیٰ مودودیؒ<br>
+  قرآن پاک: عربی متن (رسم عثمانی) — اردو تراجم: مولانا مودودیؒ، کنزالایمان (امام احمد رضا خانؒ)، شیخ الہند مولانا محمود الحسنؒ، مولانا محمد جوناگڑھیؒ، علامہ سید ذیشان حیدر جوادیؒ — ہر ترجمہ اسی عالم کی کتاب سے<br>
   تلاوت: مشاری راشد العفاسی &middot; یہ ایپ فی سبیل اللہ ہے، دعاؤں میں یاد رکھیں
 </footer>
 
@@ -241,19 +256,71 @@ function continueReading(){
   if(lr) openSurah(lr.s, lr.a);
 }
 
+/* ---------- translation filter ---------- */
+const TRANS={
+ maududi:{label:'مولانا مودودیؒ',src:'ترجمہ: مولانا سید ابوالاعلیٰ مودودیؒ — ماخذ: AlQuran Cloud (ur.maududi)'},
+ kanzuliman:{label:'کنزالایمان — امام احمد رضا خانؒ',src:'ترجمہ: کنزالایمان، امام احمد رضا خانؒ (بریلوی) — ماخذ: AlQuran Cloud (ur.kanzuliman)'},
+ mahmudhasan:{label:'شیخ الہند مولانا محمود الحسنؒ',src:'ترجمہ: شیخ الہند مولانا محمود الحسنؒ (دیوبند) — ماخذ: Quran.com (ترجمہ نمبر 151)'},
+ junagarhi:{label:'مولانا محمد جوناگڑھیؒ',src:'ترجمہ: مولانا محمد جوناگڑھیؒ (اہل حدیث) — ماخذ: AlQuran Cloud (ur.junagarhi)'},
+ jawadi:{label:'علامہ سید ذیشان حیدر جوادیؒ',src:'ترجمہ: علامہ سید ذیشان حیدر جوادیؒ (اہل تشیع) — ماخذ: AlQuran Cloud (ur.jawadi)'}
+};
+let curTrans=localStorage.getItem('qw_trans')||'maududi';
+if(!TRANS[curTrans]) curTrans='maududi';
+const transCache={};
+async function loadTrans(key){
+  if(key==='maududi'||transCache[key]) return transCache[key];
+  const r=await fetch('data/trans-'+key+'.json');
+  const d=await r.json();
+  transCache[key]=d.ayahs;
+  return d.ayahs;
+}
+function transText(a){
+  if(curTrans==='maududi') return a.u;
+  const arr=transCache[curTrans];
+  return arr?arr[a.g-1]:a.u;
+}
+async function setTranslation(key){
+  curTrans=key;
+  localStorage.setItem('qw_trans',key);
+  const sel=$('transSel'); if(sel) sel.value=key;
+  $('transSrc').textContent=TRANS[key].src;
+  if(key!=='maududi' && !transCache[key]){
+    document.querySelectorAll('.ur[data-g]').forEach(e=>e.textContent='ترجمہ لوڈ ہو رہا ہے…');
+    try{ await loadTrans(key); }catch(e){}
+  }
+  applyTranslation();
+  logEvent('translation',key);
+}
+function applyTranslation(){
+  if(!curSurah) return;
+  document.querySelectorAll('.ur[data-g]').forEach(e=>{
+    const g=+e.dataset.g;
+    const a=curSurah.ayahs.find(x=>x.g===g);
+    if(a) e.textContent=transText(a);
+  });
+  updateMeta();
+}
+function updateMeta(){
+  if(!curSurah) return;
+  $('rMeta').textContent=`سورۃ نمبر ${urduNum(curSurah.n)} · ${curSurah.en} (${curSurah.meaning}) · آیات ${urduNum(curSurah.count)} · ${curSurah.rev==='Meccan'?'مکی':'مدنی'} · ترجمہ: ${TRANS[curTrans].label}`;
+}
+
 function openSurah(n, ayahNum){
   curSurah=Q.surahs[n-1];
   logEvent('surah', n+' '+curSurah.name);
   stopAudio();
   $('tab-reader').style.display='';
   $('rTitle').textContent=curSurah.name;
-  $('rMeta').textContent=`سورۃ نمبر ${urduNum(curSurah.n)} · ${curSurah.en} (${curSurah.meaning}) · آیات ${urduNum(curSurah.count)} · ${curSurah.rev==='Meccan'?'مکی':'مدنی'} · ترجمہ: مولانا مودودیؒ`;
+  updateMeta();
+  const sel=$('transSel'); if(sel) sel.value=curTrans;
+  $('transSrc').textContent=TRANS[curTrans].src;
+  if(curTrans!=='maududi'&&!transCache[curTrans]) loadTrans(curTrans).then(applyTranslation).catch(()=>{});
   $('ayahList').innerHTML=curSurah.ayahs.map((a,i)=>
     `<div class="ayah" id="ayah-${i+1}">
        <div class="ahead"><span class="anum">آیت ${urduNum(i+1)}</span>
        <button class="playbtn" id="play-${a.g}" onclick="playAyah(${a.g})">▶ تلاوت سنیں</button></div>
        <div class="ar">${a.a}</div>
-       <div class="ur">${a.u}</div>
+       <div class="ur" data-g="${a.g}">${transText(a)}</div>
      </div>`).join('');
   let nav='';
   if(n>1) nav+=`<button onclick="openSurah(${n-1})">← پچھلی سورۃ</button>`;
