@@ -215,6 +215,7 @@ footer{padding-bottom:110px}
     <div class="tools">
       <button onclick="show('home')">← تمام سورتیں</button>
       <button id="playSurahBtn" onclick="playSurah()">▶ پوری سورۃ سنیں</button>
+      <button id="speakTransBtn" onclick="toggleSpeakTrans()" aria-pressed="true">🔊 ترجمہ بھی سنیں: آن</button>
       <button onclick="downloadSurah()">⬇ آف لائن کے لیے ڈاؤن لوڈ</button>
     </div>
     <div id="ayahList"></div>
@@ -317,6 +318,7 @@ function transText(a){
   return arr?arr[a.g-1]:a.u;
 }
 async function setTranslation(key){
+  if(speakingTrans) cancelSpeech(true);
   curTrans=key;
   localStorage.setItem('qw_trans',key);
   const sel=$('transSel'); if(sel) sel.value=key;
@@ -351,6 +353,7 @@ function openSurah(n, ayahNum){
   updateMeta();
   const sel=$('transSel'); if(sel) sel.value=curTrans;
   $('transSrc').textContent=TRANS[curTrans].src;
+  setPlayUI();
   if(curTrans!=='maududi'&&!transCache[curTrans]) loadTrans(curTrans).then(applyTranslation).catch(()=>{});
   $('ayahList').innerHTML=curSurah.ayahs.map((a,i)=>
     `<div class="ayah" id="ayah-${i+1}">
@@ -372,25 +375,98 @@ function openSurah(n, ayahNum){
   renderContinue();
 }
 
-/* ---------- audio ---------- */
+/* ---------- audio: Arabic tilawat + Urdu translation speech ---------- */
+let speakTrans = localStorage.getItem('qw_speak_trans')!=='0'; /* default ON */
+let speakingTrans=false, surahMode=false, speechSeq=0, pendingSpeechDone=null, speechKeepAlive=null;
 function audioUrl(g){ return `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${g}.mp3`; }
 function setPlayUI(){
   document.querySelectorAll('.playbtn').forEach(b=>{b.classList.remove('playing'); b.textContent='▶ تلاوت سنیں';});
-  if(playingG){ const b=$('play-'+playingG); if(b){b.classList.add('playing'); b.textContent='⏸ روکیں';} }
-  $('playSurahBtn').textContent = surahQueue.length? '⏸ تلاوت روکیں' : '▶ پوری سورۃ سنیں';
+  if(playingG){ const b=$('play-'+playingG); if(b){b.classList.add('playing'); b.textContent= speakingTrans? '⏸ ترجمہ روکیں':'⏸ روکیں';} }
+  const sb=$('playSurahBtn'); if(sb) sb.textContent = (surahMode&&(surahQueue.length||playingG))? '⏸ تلاوت روکیں' : '▶ پوری سورۃ سنیں';
+  const tb=$('speakTransBtn');
+  if(tb){ tb.textContent = speakTrans? '🔊 ترجمہ بھی سنیں: آن':'🔇 ترجمہ بھی سنیں: آف'; tb.setAttribute('aria-pressed', speakTrans?'true':'false'); }
 }
-function stopAudio(){ audio.pause(); playingG=null; surahQueue=[]; setPlayUI(); }
+function toggleSpeakTrans(){
+  speakTrans=!speakTrans;
+  localStorage.setItem('qw_speak_trans', speakTrans?'1':'0');
+  if(!speakTrans && speakingTrans) cancelSpeech(true); /* skip translation, continue queue */
+  setPlayUI();
+}
+function cancelSpeech(runDone){
+  speechSeq++; speakingTrans=false;
+  if(speechKeepAlive){ clearInterval(speechKeepAlive); speechKeepAlive=null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  const cb=pendingSpeechDone; pendingSpeechDone=null;
+  if(runDone && cb) cb();
+}
+function urduVoice(){
+  try{
+    const vs=speechSynthesis.getVoices()||[];
+    return vs.find(v=>/^ur([-_]|$)/i.test(v.lang||'')) || vs.find(v=>/urdu/i.test(v.name||'')) || null;
+  }catch(e){ return null; }
+}
+if('speechSynthesis' in window){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{}; }catch(e){} }
+function chunkText(t){
+  t=(t||'').replace(/<[^>]+>/g,' ').replace(/\[[^\]]*\]/g,' ').replace(/[﴿﴾۝۞]/g,' ').replace(/\s+/g,' ').trim();
+  if(!t) return [];
+  const parts=t.match(/[^۔؟!.;]+[۔؟!.;]?/g)||[t];
+  const chunks=[]; let cur='';
+  for(let part of parts){
+    part=part.trim(); if(!part) continue;
+    while(part.length>170){ /* hard-split very long sentence at a space */
+      let cut=part.lastIndexOf(' ',170); if(cut<60) cut=170;
+      if(cur){ chunks.push(cur); cur=''; }
+      chunks.push(part.slice(0,cut).trim()); part=part.slice(cut).trim();
+    }
+    if((cur+' '+part).trim().length>170){ if(cur) chunks.push(cur); cur=part; }
+    else cur=(cur+' '+part).trim();
+  }
+  if(cur) chunks.push(cur);
+  return chunks;
+}
+async function speakTranslation(g, done){
+  if(!speakTrans || !('speechSynthesis' in window) || !curSurah){ done(); return; }
+  if(curTrans!=='maududi' && !transCache[curTrans]){ try{ await loadTrans(curTrans); }catch(e){} }
+  const a=curSurah.ayahs.find(x=>x.g===g);
+  const chunks=a?chunkText(transText(a)):[];
+  if(!chunks.length){ done(); return; }
+  const seq=++speechSeq;
+  speakingTrans=true; pendingSpeechDone=done; setPlayUI();
+  /* Chrome desktop can pause long speech; nudge resume while speaking */
+  speechKeepAlive=setInterval(()=>{ try{ if(speechSynthesis.speaking && speechSynthesis.paused) speechSynthesis.resume(); }catch(e){} },8000);
+  let i=0;
+  const next=()=>{
+    if(seq!==speechSeq) return; /* cancelled / superseded */
+    if(i>=chunks.length){
+      speakingTrans=false;
+      if(speechKeepAlive){ clearInterval(speechKeepAlive); speechKeepAlive=null; }
+      const cb=pendingSpeechDone; pendingSpeechDone=null;
+      if(cb) cb();
+      return;
+    }
+    const u=new SpeechSynthesisUtterance(chunks[i++]);
+    u.lang='ur-PK'; u.rate=0.95;
+    const v=urduVoice(); if(v) u.voice=v;
+    u.onend=next; u.onerror=next;
+    try{ speechSynthesis.speak(u); }catch(e){ next(); }
+  };
+  next();
+}
+function stopAudio(){ cancelSpeech(false); audio.pause(); playingG=null; surahQueue=[]; surahMode=false; setPlayUI(); }
 function playAyah(g){
-  if(playingG===g && !audio.paused){ stopAudio(); return; }
-  surahQueue=[]; playingG=g; audio.src=audioUrl(g); audio.play(); setPlayUI();
+  if(playingG===g && (!audio.paused || speakingTrans)){ stopAudio(); return; }
+  cancelSpeech(false);
+  surahQueue=[]; surahMode=false; playingG=g; audio.src=audioUrl(g); audio.play(); setPlayUI();
 }
 function playSurah(){
-  if(surahQueue.length){ stopAudio(); return; }
+  if(surahMode && (surahQueue.length||playingG)){ stopAudio(); return; }
+  cancelSpeech(false);
+  surahMode=true;
   surahQueue=curSurah.ayahs.map(a=>a.g);
   nextInQueue();
 }
 function nextInQueue(){
-  if(!surahQueue.length){ playingG=null; setPlayUI(); return; }
+  if(!surahQueue.length){ playingG=null; surahMode=false; setPlayUI(); return; }
   playingG=surahQueue.shift();
   audio.src=audioUrl(playingG); audio.play(); setPlayUI();
   const idx=curSurah.ayahs.findIndex(a=>a.g===playingG);
@@ -398,7 +474,13 @@ function nextInQueue(){
   if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
   localStorage.setItem('lastRead', JSON.stringify({s:curSurah.n, a:idx+1}));
 }
-audio.addEventListener('ended', ()=>{ if(surahQueue.length) nextInQueue(); else {playingG=null; setPlayUI();} });
+audio.addEventListener('ended', ()=>{
+  const g=playingG;
+  speakTranslation(g, ()=>{
+    if(surahQueue.length) nextInQueue();
+    else { playingG=null; surahMode=false; setPlayUI(); }
+  });
+});
 
 function downloadSurah(){
   const s=curSurah;
@@ -667,7 +749,19 @@ async function verifyPhoto(input){
   }
 }
 
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+if('serviceWorker' in navigator){
+  let swReloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+    if(swReloaded) return; swReloaded=true;
+    if(sessionStorage.getItem('qw_sw_reloaded')) return;
+    sessionStorage.setItem('qw_sw_reloaded','1');
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) reg.update().catch(()=>{}); });
+  }).catch(()=>{});
+}
 load();
 </script>
 </body>
