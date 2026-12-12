@@ -70,6 +70,7 @@ mark{background:#f7e7a8;border-radius:3px;padding:0 2px}
 .wazifa{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
 .wazifa h3{color:var(--green2);font-size:1.15rem}
 .wazifa .wref{display:inline-block;margin-top:8px;background:#fbf3d9;border:1px solid var(--gold);color:#7a5f10;border-radius:999px;padding:0 14px;font-size:.88rem;line-height:1.9}
+.azkarimg{width:100%;height:auto;border-radius:14px;margin-top:12px;border:1px solid #ead9a8;box-shadow:0 3px 12px rgba(11,79,58,.12)}
 .wazifa .wrep{color:var(--muted);font-size:.9rem;margin-inline-start:8px}
 .note{background:#fff8e1;border:1px solid var(--gold);border-radius:14px;padding:12px 16px;font-size:.95rem;margin-top:14px}
 footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 14px 40px;border-top:1px solid var(--line)}
@@ -240,7 +241,7 @@ footer{padding-bottom:110px}
   </section>
 
   <section id="view-wazaif" class="view">
-    <div class="note">تمام وظائف صرف <b>صحیح بخاری</b> اور <b>صحیح مسلم</b> سے لیے گئے ہیں۔ ہر وظیفے کے ساتھ کتاب اور حدیث نمبر دیا گیا ہے تاکہ آپ خود تصدیق کر سکیں۔</div>
+    <div class="note">صبح و شام کے اذکار <b>AhleSunnatPak.com</b> (انجینئر محمد علی مرزا) کے نیلے کارڈ سے جوں کے توں لیے گئے ہیں۔ باقی وظائف صرف <b>صحیح بخاری</b> اور <b>صحیح مسلم</b> سے لیے گئے ہیں۔ ہر وظیفے کے ساتھ کتاب اور حدیث نمبر دیا گیا ہے تاکہ آپ خود تصدیق کر سکیں۔</div>
     <div id="wazaifList"></div>
   </section>
 </main>
@@ -697,7 +698,8 @@ function voiceSearch(){
 /* ---------- wazaif ---------- */
 function renderWazaif(){
   if(!W){ $('wazaifList').innerHTML='<div class="note">وظائف لوڈ نہیں ہو سکے۔</div>'; return; }
-  $('wazaifList').innerHTML=W.categories.map(c=>
+  const blue='<h2 class="cathead">صبح و شام کے سنت اذکار</h2><div class="note">ماخذ: AhleSunnatPak.com — صبح و شام کے صحیح سنت وظائف و اذکار (نیلا کارڈ)، جوں کا توں۔ ہر ذکر کے ساتھ حوالہ کارڈ پر درج ہے۔</div>'+[1,2,3,4,5,6,7,8].map(i=>`<img class="azkarimg" loading="lazy" src="azkar/subah-sham-${i}.jpg" alt="صبح و شام کے سنت اذکار — صفحہ ${i}">`).join('');
+  $('wazaifList').innerHTML=blue+W.categories.map(c=>
     `<h2 class="cathead">${c.title}</h2>`+c.items.map(w=>
       `<div class="wazifa" onclick="logEvent('wazifa', this.querySelector('h3').textContent)"><h3>${w.title}</h3>
        <div class="ar">${w.arabic}</div>
