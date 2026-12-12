@@ -392,20 +392,68 @@ function toggleSpeakTrans(){
   if(!speakTrans && speakingTrans) cancelSpeech(true); /* skip translation, continue queue */
   setPlayUI();
 }
+let ttsAudio=null;
 function cancelSpeech(runDone){
   speechSeq++; speakingTrans=false;
+  try{ if(ttsAudio){ ttsAudio.pause(); ttsAudio.removeAttribute('src'); } }catch(e){}
   if(speechKeepAlive){ clearInterval(speechKeepAlive); speechKeepAlive=null; }
   try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
   const cb=pendingSpeechDone; pendingSpeechDone=null;
   if(runDone && cb) cb();
 }
-function urduVoice(){
+/* Strong MALE voice only (owner order): never female (Uzma/Gul/Zira...).
+   Primary path is server neural voice ur-PK-AsadNeural via Worker /tts;
+   this speechSynthesis selection is only the fallback. */
+const FEMALE_VOICE=/uzma|gul|zira|female|woman|heera|kalpana|swara|veena|priya|ananya|kavya/i;
+const MALE_VOICE=/asad|salman|microsoft asad|male|man\b|ravi|hemant|madhur|prabhat/i;
+function pickMaleVoice(){
   try{
-    const vs=speechSynthesis.getVoices()||[];
-    return vs.find(v=>/^ur([-_]|$)/i.test(v.lang||'')) || vs.find(v=>/urdu/i.test(v.name||'')) || null;
+    const vs=(speechSynthesis.getVoices()||[]).filter(v=>!FEMALE_VOICE.test(v.name||''));
+    const ur=vs.filter(v=>/^ur([-_]|$)/i.test(v.lang||'')||/urdu/i.test(v.name||''));
+    const hi=vs.filter(v=>/^hi([-_]|$)/i.test(v.lang||''));
+    return ur.find(v=>MALE_VOICE.test(v.name||''))
+        || ur[0]
+        || hi.find(v=>MALE_VOICE.test(v.name||''))
+        || hi[0]
+        || vs.find(v=>MALE_VOICE.test(v.name||''))
+        || null;
   }catch(e){ return null; }
 }
-if('speechSynthesis' in window){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{}; }catch(e){} }
+let voicesReady=null;
+function ensureVoices(){
+  if(!('speechSynthesis' in window)) return Promise.resolve();
+  if((speechSynthesis.getVoices()||[]).length) return Promise.resolve();
+  if(!voicesReady) voicesReady=new Promise(res=>{
+    const t=setTimeout(res,1500);
+    speechSynthesis.onvoiceschanged=()=>{ clearTimeout(t); res(); };
+    try{ speechSynthesis.getVoices(); }catch(e){ clearTimeout(t); res(); }
+  });
+  return voicesReady;
+}
+if('speechSynthesis' in window){ ensureVoices(); }
+/* Server neural male TTS (ur-PK-AsadNeural) via Worker; cached per text. */
+async function neuralTtsBlob(text){
+  const clean=text.trim(); if(!clean) throw new Error('empty');
+  let cacheKey=null, cache=null;
+  try{
+    const digest=await crypto.subtle.digest('SHA-256', new TextEncoder().encode('asad:'+clean));
+    cacheKey='tts-'+[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    cache=await caches.open('qw-tts-v1');
+    const hit=await cache.match(cacheKey);
+    if(hit) return await hit.blob();
+  }catch(e){}
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),20000);
+  let resp;
+  try{
+    resp=await fetch(WORKER+'/tts',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:clean}),signal:ctl.signal});
+  } finally { clearTimeout(to); }
+  if(!resp.ok) throw new Error('tts '+resp.status);
+  const blob=await resp.blob();
+  if(!blob.size) throw new Error('tts empty');
+  try{ if(cache&&cacheKey) await cache.put(cacheKey,new Response(blob.slice(),{headers:{'Content-Type':'audio/mpeg'}})); }catch(e){}
+  return blob;
+}
 function chunkText(t){
   t=(t||'').replace(/<[^>]+>/g,' ').replace(/\[[^\]]*\]/g,' ').replace(/[﴿﴾۝۞]/g,' ').replace(/\s+/g,' ').trim();
   if(!t) return [];
@@ -435,20 +483,39 @@ async function speakTranslation(g, done){
   /* Chrome desktop can pause long speech; nudge resume while speaking */
   speechKeepAlive=setInterval(()=>{ try{ if(speechSynthesis.speaking && speechSynthesis.paused) speechSynthesis.resume(); }catch(e){} },8000);
   let i=0;
-  const next=()=>{
-    if(seq!==speechSeq) return; /* cancelled / superseded */
-    if(i>=chunks.length){
-      speakingTrans=false;
-      if(speechKeepAlive){ clearInterval(speechKeepAlive); speechKeepAlive=null; }
-      const cb=pendingSpeechDone; pendingSpeechDone=null;
-      if(cb) cb();
-      return;
-    }
-    const u=new SpeechSynthesisUtterance(chunks[i++]);
-    u.lang='ur-PK'; u.rate=0.95;
-    const v=urduVoice(); if(v) u.voice=v;
+  const finish=()=>{
+    speakingTrans=false;
+    if(speechKeepAlive){ clearInterval(speechKeepAlive); speechKeepAlive=null; }
+    const cb=pendingSpeechDone; pendingSpeechDone=null;
+    if(cb) cb();
+  };
+  const speakFallback=async(text)=>{
+    await ensureVoices();
+    if(seq!==speechSeq) return;
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='ur-PK'; u.rate=0.92; u.pitch=0.85; /* strong male tone */
+    const v=pickMaleVoice();
+    if(v){ u.voice=v; console.log('[qw-tts] fallback voice:',v.name,v.lang); }
     u.onend=next; u.onerror=next;
     try{ speechSynthesis.speak(u); }catch(e){ next(); }
+  };
+  const next=async()=>{
+    if(seq!==speechSeq) return; /* cancelled / superseded */
+    if(i>=chunks.length){ finish(); return; }
+    const text=chunks[i++];
+    try{
+      const blob=await neuralTtsBlob(text);
+      if(seq!==speechSeq) return;
+      console.log('[qw-tts] neural voice: ur-PK-AsadNeural (male)');
+      if(!ttsAudio) ttsAudio=new Audio();
+      ttsAudio.src=URL.createObjectURL(blob);
+      ttsAudio.onended=()=>{ try{URL.revokeObjectURL(ttsAudio.src);}catch(e){} next(); };
+      ttsAudio.onerror=()=>speakFallback(text);
+      await ttsAudio.play();
+    }catch(e){
+      if(seq!==speechSeq) return;
+      speakFallback(text); /* worker /tts not live yet or failed */
+    }
   };
   next();
 }
