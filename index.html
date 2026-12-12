@@ -209,6 +209,7 @@ footer{padding-bottom:110px}
         <option value="mahmudhasan">شیخ الہند مولانا محمود الحسن (دیوبند)</option>
         <option value="junagarhi">مولانا محمد جوناگڑھی (اہل حدیث)</option>
         <option value="jawadi">علامہ سید ذیشان حیدر جوادی (اہل تشیع)</option>
+        <option value="jalandhari">فتح محمد جالندھری</option>
       </select>
       <div class="src" id="transSrc"></div>
     </div>
@@ -218,7 +219,7 @@ footer{padding-bottom:110px}
       <button id="speakTransBtn" onclick="toggleSpeakTrans()" aria-pressed="true">🔊 ترجمہ بھی سنیں: آن</button>
       <button onclick="downloadSurah()">⬇ آف لائن کے لیے ڈاؤن لوڈ</button>
     </div>
-    <div style="text-align:center;font-size:.8rem;color:#7a8a7f;margin-top:6px">تلاوت: قاری عبد الباسط عبد الصمد · آڈیو ترجمہ: شمشاد علی خان</div>
+    <div style="text-align:center;font-size:.8rem;color:#7a8a7f;margin-top:6px">تلاوت: قاری عبد الباسط عبد الصمد · آڈیو ترجمہ: شمشاد علی خان (فتح محمد جالندھری)<br>آڈیو کے ساتھ لکھا ترجمہ بھی جالندھری ہے تاکہ دونوں ایک ہوں</div>
     <div id="ayahList"></div>
     <div class="tools" id="readerNav"></div>
   </section>
@@ -301,10 +302,15 @@ const TRANS={
  kanzuliman:{label:'کنزالایمان — امام احمد رضا خانؒ',src:'ترجمہ: کنزالایمان، امام احمد رضا خانؒ (بریلوی) — ماخذ: AlQuran Cloud (ur.kanzuliman)'},
  mahmudhasan:{label:'شیخ الہند مولانا محمود الحسنؒ',src:'ترجمہ: شیخ الہند مولانا محمود الحسنؒ (دیوبند) — ماخذ: Quran.com (ترجمہ نمبر 151)'},
  junagarhi:{label:'مولانا محمد جوناگڑھیؒ',src:'ترجمہ: مولانا محمد جوناگڑھیؒ (اہل حدیث) — ماخذ: AlQuran Cloud (ur.junagarhi)'},
- jawadi:{label:'علامہ سید ذیشان حیدر جوادیؒ',src:'ترجمہ: علامہ سید ذیشان حیدر جوادیؒ (اہل تشیع) — ماخذ: AlQuran Cloud (ur.jawadi)'}
+ jawadi:{label:'علامہ سید ذیشان حیدر جوادیؒ',src:'ترجمہ: علامہ سید ذیشان حیدر جوادیؒ (اہل تشیع) — ماخذ: AlQuran Cloud (ur.jawadi)'},
+ jalandhari:{label:'فتح محمد جالندھریؒ',src:'ترجمہ: فتح محمد جالندھریؒ — ماخذ: AlQuran Cloud (ur.jalandhry) · آڈیو ترجمہ (شمشاد علی خان) بھی یہی ہے، سنا اور لکھا ایک ہے'}
 };
-let curTrans=localStorage.getItem('qw_trans')||'maududi';
-if(!TRANS[curTrans]) curTrans='maududi';
+let userTrans=localStorage.getItem('qw_trans')||'maududi';
+if(!TRANS[userTrans]) userTrans='maududi';
+/* Sync rule: audio translation is Jalandhari (Shamshad Ali Khan recording),
+   so while audio is ON the written translation is Jalandhari too — suna aur
+   likha bilkul ek. User's own text choice stays saved in qw_trans. */
+let curTrans=(localStorage.getItem('qw_speak_trans')!=='0')?'jalandhari':userTrans;
 const transCache={};
 async function loadTrans(key){
   if(key==='maududi'||transCache[key]) return transCache[key];
@@ -320,8 +326,15 @@ function transText(a){
 }
 async function setTranslation(key){
   if(speakingTrans) cancelSpeech(true);
-  curTrans=key;
+  userTrans=key;
   localStorage.setItem('qw_trans',key);
+  /* Picking a different written translation turns audio translation OFF,
+     so written and heard can never differ. */
+  if(speakTrans && key!=='jalandhari'){
+    speakTrans=false;
+    localStorage.setItem('qw_speak_trans','0');
+  }
+  curTrans=key;
   const sel=$('transSel'); if(sel) sel.value=key;
   $('transSrc').textContent=TRANS[key].src;
   if(key!=='maududi' && !transCache[key]){
@@ -329,6 +342,7 @@ async function setTranslation(key){
     try{ await loadTrans(key); }catch(e){}
   }
   applyTranslation();
+  setPlayUI();
   logEvent('translation',key);
 }
 function applyTranslation(){
@@ -420,10 +434,19 @@ function setPlayUI(){
   const tb=$('speakTransBtn');
   if(tb){ tb.textContent = speakTrans? '🔊 ترجمہ بھی سنیں: آن':'🔇 ترجمہ بھی سنیں: آف'; tb.setAttribute('aria-pressed', speakTrans?'true':'false'); }
 }
-function toggleSpeakTrans(){
+async function toggleSpeakTrans(){
   speakTrans=!speakTrans;
   localStorage.setItem('qw_speak_trans', speakTrans?'1':'0');
   if(!speakTrans && speakingTrans) cancelSpeech(true); /* skip translation, continue queue */
+  /* Sync written translation with audio: ON = Jalandhari, OFF = user's choice */
+  curTrans=speakTrans?'jalandhari':userTrans;
+  const sel=$('transSel'); if(sel) sel.value=curTrans;
+  const ts=$('transSrc'); if(ts) ts.textContent=TRANS[curTrans].src;
+  if(curTrans!=='maududi' && !transCache[curTrans]){
+    document.querySelectorAll('.ur[data-g]').forEach(e=>e.textContent='ترجمہ لوڈ ہو رہا ہے…');
+    try{ await loadTrans(curTrans); }catch(e){}
+  }
+  applyTranslation();
   setPlayUI();
 }
 let ttsAudio=null;
