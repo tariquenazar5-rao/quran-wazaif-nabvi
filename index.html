@@ -245,7 +245,7 @@ footer{padding-bottom:110px}
   </section>
 </main>
 <footer>
-  قرآن پاک: عربی متن (رسم الخط: AhleSunnatPak.com) — اردو تراجم: مولانا مودودیؒ، کنزالایمان (امام احمد رضا خانؒ)، شیخ الہند مولانا محمود الحسنؒ، مولانا محمد جوناگڑھیؒ، علامہ سید ذیشان حیدر جوادیؒ — ہر ترجمہ اسی عالم کی کتاب سے<br>
+  قرآن پاک: عربی متن — اردو تراجم: مولانا مودودیؒ، کنزالایمان (امام احمد رضا خانؒ)، شیخ الہند مولانا محمود الحسنؒ، مولانا محمد جوناگڑھیؒ، علامہ سید ذیشان حیدر جوادیؒ — ہر ترجمہ اسی عالم کی کتاب سے<br>
   تلاوت: قاری عبد الباسط عبد الصمد · آڈیو ترجمہ: شمشاد علی خان &middot; یہ ایپ فی سبیل اللہ ہے، دعاؤں میں یاد رکھیں
 </footer>
 
@@ -253,7 +253,7 @@ footer{padding-bottom:110px}
 let Q=null, W=null, ASP=null, curSurah=null, audio=new Audio(), playingG=null, surahQueue=[];
 const $=id=>document.getElementById(id);
 const urduNum=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-/* Display Arabic: AhleSunnatPak.com Indo-Pak rasm-ul-khat as-is (owner order).
+/* Display Arabic: Indo-Pak rasm-ul-khat.
    Search + ayah-verify matching still use Uthmani a.a internally. */
 const dispAr=a=>(ASP&&ASP[a.g-1])?ASP[a.g-1]:a.a;
 
@@ -302,12 +302,12 @@ function continueReading(){
 
 /* ---------- translation filter ---------- */
 const TRANS={
- maududi:{label:'مولانا مودودیؒ',src:'ترجمہ: مولانا سید ابوالاعلیٰ مودودیؒ — ماخذ: AlQuran Cloud (ur.maududi)'},
- kanzuliman:{label:'کنزالایمان — امام احمد رضا خانؒ',src:'ترجمہ: کنزالایمان، امام احمد رضا خانؒ (بریلوی) — ماخذ: AlQuran Cloud (ur.kanzuliman)'},
- mahmudhasan:{label:'شیخ الہند مولانا محمود الحسنؒ',src:'ترجمہ: شیخ الہند مولانا محمود الحسنؒ (دیوبند) — ماخذ: Quran.com (ترجمہ نمبر 151)'},
- junagarhi:{label:'مولانا محمد جوناگڑھیؒ',src:'ترجمہ: مولانا محمد جوناگڑھیؒ (اہل حدیث) — ماخذ: AhleSunnatPak.com (as-is)'},
- jawadi:{label:'علامہ سید ذیشان حیدر جوادیؒ',src:'ترجمہ: علامہ سید ذیشان حیدر جوادیؒ (اہل تشیع) — ماخذ: AlQuran Cloud (ur.jawadi)'},
- jalandhari:{label:'فتح محمد جالندھریؒ',src:'ترجمہ: فتح محمد جالندھریؒ — ماخذ: AlQuran Cloud (ur.jalandhry) · آڈیو ترجمہ (شمشاد علی خان) بھی یہی ہے، سنا اور لکھا ایک ہے'}
+ maududi:{label:'مولانا مودودیؒ',src:'ترجمہ: مولانا سید ابوالاعلیٰ مودودیؒ'},
+ kanzuliman:{label:'کنزالایمان — امام احمد رضا خانؒ',src:'ترجمہ: کنزالایمان، امام احمد رضا خانؒ'},
+ mahmudhasan:{label:'شیخ الہند مولانا محمود الحسنؒ',src:'ترجمہ: شیخ الہند مولانا محمود الحسنؒ'},
+ junagarhi:{label:'مولانا محمد جوناگڑھیؒ',src:'ترجمہ: مولانا محمد جوناگڑھیؒ'},
+ jawadi:{label:'علامہ سید ذیشان حیدر جوادیؒ',src:'ترجمہ: علامہ سید ذیشان حیدر جوادیؒ'},
+ jalandhari:{label:'فتح محمد جالندھریؒ',src:'ترجمہ: فتح محمد جالندھریؒ · آڈیو ترجمہ بھی یہی ہے، سنا اور لکھا ایک ہے'}
 };
 let userTrans=localStorage.getItem('qw_trans')||'maududi';
 if(!TRANS[userTrans]) userTrans='maududi';
