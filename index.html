@@ -218,6 +218,7 @@ footer{padding-bottom:110px}
       <button id="speakTransBtn" onclick="toggleSpeakTrans()" aria-pressed="true">🔊 ترجمہ بھی سنیں: آن</button>
       <button onclick="downloadSurah()">⬇ آف لائن کے لیے ڈاؤن لوڈ</button>
     </div>
+    <div style="text-align:center;font-size:.8rem;color:#7a8a7f;margin-top:6px">آڈیو ترجمہ: شمشاد علی خان (انسانی آواز)</div>
     <div id="ayahList"></div>
     <div class="tools" id="readerNav"></div>
   </section>
@@ -473,11 +474,12 @@ function chunkText(t){
   return chunks;
 }
 async function speakTranslation(g, done){
-  if(!speakTrans || !('speechSynthesis' in window) || !curSurah){ done(); return; }
+  if(!speakTrans || !curSurah){ done(); return; }
   if(curTrans!=='maududi' && !transCache[curTrans]){ try{ await loadTrans(curTrans); }catch(e){} }
-  const a=curSurah.ayahs.find(x=>x.g===g);
+  const idx=curSurah.ayahs.findIndex(x=>x.g===g);
+  const a=idx>=0?curSurah.ayahs[idx]:null;
   const chunks=a?chunkText(transText(a)):[];
-  if(!chunks.length){ done(); return; }
+  if(!a){ done(); return; }
   const seq=++speechSeq;
   speakingTrans=true; pendingSpeechDone=done; setPlayUI();
   /* Chrome desktop can pause long speech; nudge resume while speaking */
@@ -490,6 +492,7 @@ async function speakTranslation(g, done){
     if(cb) cb();
   };
   const speakFallback=async(text)=>{
+    if(!('speechSynthesis' in window)){ next(); return; }
     await ensureVoices();
     if(seq!==speechSeq) return;
     const u=new SpeechSynthesisUtterance(text);
@@ -517,7 +520,20 @@ async function speakTranslation(g, done){
       speakFallback(text); /* worker /tts not live yet or failed */
     }
   };
-  next();
+  /* Human-recorded Urdu translation (Shamshad Ali Khan, EveryAyah) first —
+     clear human voice, no TTS pronunciation mistakes. Worker Asad TTS
+     (next()) is only the fallback if the recording fails to load/play. */
+  const pad3=n=>String(n).padStart(3,'0');
+  const humanUrl='https://everyayah.com/data/translations/urdu_shamshad_ali_khan_46kbps/'
+    +pad3(curSurah.n)+pad3(idx+1)+'.mp3';
+  let humanFailed=false;
+  const humanFail=()=>{ if(humanFailed||seq!==speechSeq) return; humanFailed=true; next(); };
+  if(!ttsAudio) ttsAudio=new Audio();
+  ttsAudio.onended=()=>{ if(seq===speechSeq) finish(); };
+  ttsAudio.onerror=humanFail;
+  ttsAudio.src=humanUrl;
+  const playPromise=ttsAudio.play();
+  if(playPromise&&playPromise.catch) playPromise.catch(humanFail);
 }
 function stopAudio(){ cancelSpeech(false); audio.pause(); playingG=null; surahQueue=[]; surahMode=false; setPlayUI(); }
 function playAyah(g){
