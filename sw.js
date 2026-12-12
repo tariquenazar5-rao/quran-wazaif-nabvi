@@ -1,4 +1,4 @@
-const CACHE = 'quran-wazaif-v5';
+const CACHE = 'quran-wazaif-v6';
 const ASSETS = ['./', 'index.html', 'data/quran.json', 'wazaif.json', 'manifest.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
