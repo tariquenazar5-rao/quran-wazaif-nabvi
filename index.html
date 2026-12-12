@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>قرآن و وظائفِ نبوی صلى الله عليه وآله وسلم</title>
 <meta name="description" content="نورِ قرآن — تلاوت، ترجمہ اور وظائفِ نبوی صلى الله عليه وآله وسلم۔ قرآن پاک عربی متن، مولانا مودودی اردو ترجمہ، آڈیو تلاوت اور صحیح بخاری و صحیح مسلم کے مستند وظائف۔">
-<meta name="theme-color" content="#0b3d2e">
+<meta name="theme-color" content="#0b4f3a">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,6 +100,40 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 14px 4
 .verdict h3{color:var(--green);font-size:1.15rem}
 .verdict.no h3{color:#8c2b24}
 @media(max-width:560px){header h1{font-size:1.45rem}.ar{font-size:1.45rem}nav button{padding:4px 12px;font-size:.95rem}nav{flex-wrap:wrap}}
+
+/* ===== demo theme v6: emerald + gold ornamental (default) ===== */
+:root{--green:#0b4f3a;--green2:#0e6b4f;--gold:#c9a227;--gold2:#e9cf7a;--cream:#fdf6e3;--card:#fffdf4;--line:#ead9a8}
+body{background:#fdf6e3;background-image:radial-gradient(circle at 1px 1px,rgba(201,162,39,.07) 1px,transparent 0);background-size:26px 26px}
+header{position:relative;overflow:hidden;background:linear-gradient(165deg,#0d5c43,#083d2c 70%);padding:30px 16px 44px;border-bottom:none}
+header::before{content:"";position:absolute;inset:0;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23e9cf7a' stroke-width='1.4'%3E%3Cpath d='M36 6 L44 28 L66 36 L44 44 L36 66 L28 44 L6 36 L28 28 Z'/%3E%3Ccircle cx='36' cy='36' r='7'/%3E%3C/g%3E%3C/svg%3E");background-size:72px 72px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:30px;background:radial-gradient(circle at 50% 0,#fdf6e3 26px,transparent 27px);background-size:56px 30px;background-repeat:repeat-x;filter:drop-shadow(0 -3px 0 #c9a227)}
+header>*{position:relative;z-index:2}
+header .apptitle{font-family:Georgia,'Times New Roman',serif;letter-spacing:1px;font-size:1.35rem;color:#fff;direction:ltr}
+header .calligraphy{font-family:'Amiri Quran',serif;font-size:3.1rem;line-height:1.7;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+header h1{font-size:1.5rem;color:#fdf6e3}
+.lantern{position:absolute;top:0;z-index:1;opacity:.95;filter:drop-shadow(0 0 10px rgba(233,207,122,.65))}
+.lantern.l1{left:6%}.lantern.l2{left:15%;transform:scale(.72);transform-origin:top}
+.lantern.r1{right:6%}.lantern.r2{right:15%;transform:scale(.72);transform-origin:top}
+.bismillah-strip{text-align:center;font-family:'Amiri Quran',serif;font-size:1.7rem;color:#0b4f3a;padding:12px 10px 2px;line-height:2}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:#fffdf4;border-top:2px solid var(--gold);box-shadow:0 -3px 14px rgba(11,79,58,.16);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{color:#0b4f3a;border:1px solid transparent;font-size:.95rem;padding:3px 14px}
+nav button.active{background:#0b4f3a;color:#e9cf7a;font-weight:700;border-color:var(--gold)}
+main{padding-bottom:120px}
+footer{padding-bottom:110px}
+.surahcard,.ayah,.wazifa,.match,.searchbox{border-radius:18px;box-shadow:0 3px 12px rgba(11,79,58,.09);border:1px solid #ead9a8}
+.surahcard{padding:12px 16px}
+.snum{width:50px;height:50px;border:none;border-radius:0;background:linear-gradient(145deg,#e9cf7a,#c9a227);color:#083d2c;font-size:1.05rem;clip-path:polygon(50% 0,61% 12%,76% 6%,79% 22%,95% 24%,88% 38%,100% 50%,88% 62%,95% 76%,79% 78%,76% 94%,61% 88%,50% 100%,39% 88%,24% 94%,21% 78%,5% 76%,12% 62%,0 50%,12% 38%,5% 24%,21% 22%,24% 6%,39% 12%)}
+.transbox{background:linear-gradient(160deg,#0d5c43,#083d2c);border:2px solid var(--gold);border-radius:22px;box-shadow:0 4px 16px rgba(11,79,58,.25)}
+.transbox label{color:#fdf6e3;font-size:1.15rem}
+.transbox select{background:#fff8e7;border:2px solid var(--gold);border-radius:999px;padding:6px 22px;color:#0b4f3a;font-weight:600;box-shadow:inset 0 0 0 2px #fffdf4,0 2px 8px rgba(0,0,0,.25)}
+.transbox .src{color:#d8e8dd}
+.readerhead h2{color:#0b4f3a;text-shadow:0 1px 0 #e9cf7a}
+.ayah .anum{background:#0b4f3a;color:#e9cf7a;border:1px solid var(--gold)}
+.cathead{border-bottom:3px double var(--gold)}
+.continue{border:2px solid var(--gold)}
+.gatecard{border:3px double var(--gold);border-radius:24px;background:#fff8e7}
+#loginGate{background:linear-gradient(165deg,#0d5c43,#062e21)}
+@media(max-width:560px){header .calligraphy{font-size:2.4rem}.lantern.l2,.lantern.r2{display:none}nav button{padding:3px 9px;font-size:.88rem}}
 </style>
 </head>
 <body>
@@ -118,11 +152,14 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 14px 4
   </div>
 </div>
 <header>
-  <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <svg class="lantern l1" width="34" height="92" viewBox="0 0 34 92" aria-hidden="true"><line x1="17" y1="0" x2="17" y2="26" stroke="#c9a227" stroke-width="2"/><path d="M10 26 h14 l3 8 h-20 z" fill="#c9a227"/><path d="M8 34 h18 l-3 30 h-12 z" fill="rgba(233,207,122,.35)" stroke="#c9a227" stroke-width="2"/><ellipse cx="17" cy="49" rx="4.5" ry="9" fill="#ffe9a8"/><path d="M11 64 h12 l-6 10 z" fill="#c9a227"/><circle cx="17" cy="79" r="3" fill="#c9a227"/></svg><svg class="lantern l2" width="34" height="92" viewBox="0 0 34 92" aria-hidden="true"><line x1="17" y1="0" x2="17" y2="26" stroke="#c9a227" stroke-width="2"/><path d="M10 26 h14 l3 8 h-20 z" fill="#c9a227"/><path d="M8 34 h18 l-3 30 h-12 z" fill="rgba(233,207,122,.35)" stroke="#c9a227" stroke-width="2"/><ellipse cx="17" cy="49" rx="4.5" ry="9" fill="#ffe9a8"/><path d="M11 64 h12 l-6 10 z" fill="#c9a227"/><circle cx="17" cy="79" r="3" fill="#c9a227"/></svg><svg class="lantern r1" width="34" height="92" viewBox="0 0 34 92" aria-hidden="true"><line x1="17" y1="0" x2="17" y2="26" stroke="#c9a227" stroke-width="2"/><path d="M10 26 h14 l3 8 h-20 z" fill="#c9a227"/><path d="M8 34 h18 l-3 30 h-12 z" fill="rgba(233,207,122,.35)" stroke="#c9a227" stroke-width="2"/><ellipse cx="17" cy="49" rx="4.5" ry="9" fill="#ffe9a8"/><path d="M11 64 h12 l-6 10 z" fill="#c9a227"/><circle cx="17" cy="79" r="3" fill="#c9a227"/></svg><svg class="lantern r2" width="34" height="92" viewBox="0 0 34 92" aria-hidden="true"><line x1="17" y1="0" x2="17" y2="26" stroke="#c9a227" stroke-width="2"/><path d="M10 26 h14 l3 8 h-20 z" fill="#c9a227"/><path d="M8 34 h18 l-3 30 h-12 z" fill="rgba(233,207,122,.35)" stroke="#c9a227" stroke-width="2"/><ellipse cx="17" cy="49" rx="4.5" ry="9" fill="#ffe9a8"/><path d="M11 64 h12 l-6 10 z" fill="#c9a227"/><circle cx="17" cy="79" r="3" fill="#c9a227"/></svg>
+  <div class="apptitle">Quran-o-Wazaif</div>
+  <div class="calligraphy">القرآن الكريم</div>
   <h1>قرآن و وظائفِ نبوی صلى الله عليه وآله وسلم</h1>
   <div class="sub">نورِ قرآن — تلاوت، ترجمہ اور وظائفِ نبوی صلى الله عليه وآله وسلم</div>
   <div class="credit">by Rao Tarique Nazar &middot; feesabilillah<br>طالبِ دعا: راؤ طارق نذر راجپوت</div>
 </header>
+<div class="bismillah-strip">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
 <nav>
   <button id="tab-home" class="active" onclick="show('home')">قرآن پاک</button>
   <button id="tab-search" onclick="show('search')">تلاش (Search)</button>
