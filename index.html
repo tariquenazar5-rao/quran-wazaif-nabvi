@@ -220,7 +220,7 @@ footer{padding-bottom:110px}
       <button id="speakTransBtn" onclick="toggleSpeakTrans()" aria-pressed="true">🔊 ترجمہ بھی سنیں: آن</button>
       <button onclick="downloadSurah()">⬇ آف لائن کے لیے ڈاؤن لوڈ</button>
     </div>
-    <div style="text-align:center;font-size:.8rem;color:#7a8a7f;margin-top:6px">تلاوت: قاری عبد الباسط عبد الصمد · آڈیو ترجمہ: شمشاد علی خان (فتح محمد جالندھری)<br>آڈیو کے ساتھ لکھا ترجمہ بھی جالندھری ہے تاکہ دونوں ایک ہوں</div>
+    <div style="text-align:center;font-size:.8rem;color:#7a8a7f;margin-top:6px">تلاوت: قاری عبد الباسط عبد الصمد · آڈیو ترجمہ: فتح محمد جالندھریؒ اور مولانا محمد جوناگڑھیؒ<br>جو ترجمہ منتخب کریں گے آڈیو بھی وہی ہوگا — سنا اور لکھا ایک</div>
     <div id="ayahList"></div>
     <div class="tools" id="readerNav"></div>
   </section>
@@ -246,7 +246,7 @@ footer{padding-bottom:110px}
 </main>
 <footer>
   قرآن پاک: عربی متن — اردو تراجم: مولانا مودودیؒ، کنزالایمان (امام احمد رضا خانؒ)، شیخ الہند مولانا محمود الحسنؒ، مولانا محمد جوناگڑھیؒ، علامہ سید ذیشان حیدر جوادیؒ — ہر ترجمہ اسی عالم کی کتاب سے<br>
-  تلاوت: قاری عبد الباسط عبد الصمد · آڈیو ترجمہ: شمشاد علی خان &middot; یہ ایپ فی سبیل اللہ ہے، دعاؤں میں یاد رکھیں
+  تلاوت: قاری عبد الباسط عبد الصمد · آڈیو ترجمہ: فتح محمد جالندھریؒ اور مولانا محمد جوناگڑھیؒ &middot; یہ ایپ فی سبیل اللہ ہے، دعاؤں میں یاد رکھیں
 </footer>
 
 <script>
@@ -305,16 +305,18 @@ const TRANS={
  maududi:{label:'مولانا مودودیؒ',src:'ترجمہ: مولانا سید ابوالاعلیٰ مودودیؒ'},
  kanzuliman:{label:'کنزالایمان — امام احمد رضا خانؒ',src:'ترجمہ: کنزالایمان، امام احمد رضا خانؒ'},
  mahmudhasan:{label:'شیخ الہند مولانا محمود الحسنؒ',src:'ترجمہ: شیخ الہند مولانا محمود الحسنؒ'},
- junagarhi:{label:'مولانا محمد جوناگڑھیؒ',src:'ترجمہ: مولانا محمد جوناگڑھیؒ'},
+ junagarhi:{label:'مولانا محمد جوناگڑھیؒ',src:'ترجمہ: مولانا محمد جوناگڑھیؒ · آڈیو ترجمہ بھی یہی ہے، سنا اور لکھا ایک ہے'},
  jawadi:{label:'علامہ سید ذیشان حیدر جوادیؒ',src:'ترجمہ: علامہ سید ذیشان حیدر جوادیؒ'},
  jalandhari:{label:'فتح محمد جالندھریؒ',src:'ترجمہ: فتح محمد جالندھریؒ · آڈیو ترجمہ بھی یہی ہے، سنا اور لکھا ایک ہے'}
 };
 let userTrans=localStorage.getItem('qw_trans')||'maududi';
 if(!TRANS[userTrans]) userTrans='maududi';
-/* Sync rule: audio translation is Jalandhari (Shamshad Ali Khan recording),
-   so while audio is ON the written translation is Jalandhari too — suna aur
+/* Sync rule: audio translation exists for Jalandhari and Junagarhi, so
+   while audio is ON the written translation is one of those two — suna aur
    likha bilkul ek. User's own text choice stays saved in qw_trans. */
-let curTrans=(localStorage.getItem('qw_speak_trans')!=='0')?'jalandhari':userTrans;
+const AUDIO_TRANS={jalandhari:true, junagarhi:true};
+let curTrans=(localStorage.getItem('qw_speak_trans')!=='0')
+  ? (AUDIO_TRANS[userTrans]?userTrans:'jalandhari') : userTrans;
 const transCache={};
 async function loadTrans(key){
   if(key==='maududi'||transCache[key]) return transCache[key];
@@ -332,9 +334,10 @@ async function setTranslation(key){
   if(speakingTrans) cancelSpeech(true);
   userTrans=key;
   localStorage.setItem('qw_trans',key);
-  /* Picking a different written translation turns audio translation OFF,
-     so written and heard can never differ. */
-  if(speakTrans && key!=='jalandhari'){
+  /* Picking a written translation with no audio recording turns audio
+     translation OFF, so written and heard can never differ. Jalandhari
+     and Junagarhi both have recordings, so audio stays ON for them. */
+  if(speakTrans && !AUDIO_TRANS[key]){
     speakTrans=false;
     localStorage.setItem('qw_speak_trans','0');
   }
@@ -403,15 +406,22 @@ function ayahFile(g){ const i=curSurah?curSurah.ayahs.findIndex(a=>a.g===g):-1;
 /* Tilawat: Qari Abdul Basit Abdus Samad (Murattal, EveryAyah) */
 function audioUrl(g){ const f=ayahFile(g);
   return f?'https://everyayah.com/data/Abdul_Basit_Murattal_64kbps/'+f:''; }
-/* Urdu translation: human voice Shamshad Ali Khan (EveryAyah) */
-function transUrl(g){ const f=ayahFile(g);
-  return f?'https://everyayah.com/data/translations/urdu_shamshad_ali_khan_46kbps/'+f:''; }
+/* Urdu translation audio, human voice, matching the written translation:
+   Jalandhari recording (EveryAyah) / Junagarhi recording (per-ayah set,
+   streamed as zip members; Fatiha files carry a trailing underscore). */
+function transUrl(g){ const f=ayahFile(g); if(!f) return '';
+  if(curTrans==='junagarhi'){
+    const jf=(curSurah.n===1)?f.replace('.mp3','_.mp3'):f;
+    return 'https://archive.org/download/audio-muhammad-junagarhi/Muhammad%20Junagarhi.zip/trn_urdo%2F'+jf;
+  }
+  return 'https://everyayah.com/data/translations/urdu_shamshad_ali_khan_46kbps/'+f; }
 /* Gap-free playback: preload translation while Arabic plays, and preload
    next ayah's Arabic while translation plays. No artificial delays. */
-let preTrans=null, preTransG=null, preArabic=null, preArabicG=null;
+let preTrans=null, preTransG=null, preTransKey=null, preArabic=null, preArabicG=null;
 function preloadTrans(g){
   if(!speakTrans) return;
-  preTrans=new Audio(); preTrans.preload='auto'; preTrans.src=transUrl(g); preTransG=g;
+  preTrans=new Audio(); preTrans.preload='auto'; preTrans.src=transUrl(g);
+  preTransG=g; preTransKey=curTrans;
 }
 function preloadNextArabic(){
   if(!surahQueue.length) return;
@@ -442,8 +452,9 @@ async function toggleSpeakTrans(){
   speakTrans=!speakTrans;
   localStorage.setItem('qw_speak_trans', speakTrans?'1':'0');
   if(!speakTrans && speakingTrans) cancelSpeech(true); /* skip translation, continue queue */
-  /* Sync written translation with audio: ON = Jalandhari, OFF = user's choice */
-  curTrans=speakTrans?'jalandhari':userTrans;
+  /* Sync written translation with audio: ON = keep Jalandhari/Junagarhi if
+     already showing, else Jalandhari; OFF = user's saved choice */
+  curTrans=speakTrans?(AUDIO_TRANS[curTrans]?curTrans:'jalandhari'):userTrans;
   const sel=$('transSel'); if(sel) sel.value=curTrans;
   const ts=$('transSrc'); if(ts) ts.textContent=TRANS[curTrans].src;
   if(curTrans!=='maududi' && !transCache[curTrans]){
@@ -587,9 +598,9 @@ async function speakTranslation(g, done){
      (next()) is only the fallback if the recording fails to load/play. */
   let humanFailed=false;
   const humanFail=()=>{ if(humanFailed||seq!==speechSeq) return; humanFailed=true; next(); };
-  if(preTrans && preTransG===g){ ttsAudio=preTrans; } /* already loaded during tilawat */
+  if(preTrans && preTransG===g && preTransKey===curTrans){ ttsAudio=preTrans; } /* already loaded during tilawat */
   else { if(!ttsAudio) ttsAudio=new Audio(); ttsAudio.src=transUrl(g); }
-  preTrans=null; preTransG=null;
+  preTrans=null; preTransG=null; preTransKey=null;
   ttsAudio.onended=()=>{ if(seq===speechSeq) finish(); };
   ttsAudio.onerror=humanFail;
   preloadNextArabic(); /* next tilawat loads during translation: zero gap */
