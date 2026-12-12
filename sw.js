@@ -1,4 +1,4 @@
-const CACHE = 'quran-wazaif-v12';
+const CACHE = 'quran-wazaif-v13';
 const ASSETS = ['./', 'index.html', 'data/quran.json', 'wazaif.json', 'manifest.json'];
 
 self.addEventListener('install', e => {
