@@ -245,14 +245,17 @@ footer{padding-bottom:110px}
   </section>
 </main>
 <footer>
-  قرآن پاک: عربی متن (رسم عثمانی) — اردو تراجم: مولانا مودودیؒ، کنزالایمان (امام احمد رضا خانؒ)، شیخ الہند مولانا محمود الحسنؒ، مولانا محمد جوناگڑھیؒ، علامہ سید ذیشان حیدر جوادیؒ — ہر ترجمہ اسی عالم کی کتاب سے<br>
+  قرآن پاک: عربی متن (رسم الخط: AhleSunnatPak.com) — اردو تراجم: مولانا مودودیؒ، کنزالایمان (امام احمد رضا خانؒ)، شیخ الہند مولانا محمود الحسنؒ، مولانا محمد جوناگڑھیؒ، علامہ سید ذیشان حیدر جوادیؒ — ہر ترجمہ اسی عالم کی کتاب سے<br>
   تلاوت: قاری عبد الباسط عبد الصمد · آڈیو ترجمہ: شمشاد علی خان &middot; یہ ایپ فی سبیل اللہ ہے، دعاؤں میں یاد رکھیں
 </footer>
 
 <script>
-let Q=null, W=null, curSurah=null, audio=new Audio(), playingG=null, surahQueue=[];
+let Q=null, W=null, ASP=null, curSurah=null, audio=new Audio(), playingG=null, surahQueue=[];
 const $=id=>document.getElementById(id);
 const urduNum=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+/* Display Arabic: AhleSunnatPak.com Indo-Pak rasm-ul-khat as-is (owner order).
+   Search + ayah-verify matching still use Uthmani a.a internally. */
+const dispAr=a=>(ASP&&ASP[a.g-1])?ASP[a.g-1]:a.a;
 
 function show(v){
   document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
@@ -262,11 +265,12 @@ function show(v){
 }
 
 async function load(){
-  const [q,w]=await Promise.all([
+  const [q,w,asp]=await Promise.all([
     fetch('data/quran.json').then(r=>r.json()),
-    fetch('wazaif.json').then(r=>r.json()).catch(()=>null)
+    fetch('wazaif.json').then(r=>r.json()).catch(()=>null),
+    fetch('data/arabic-asp.json').then(r=>r.json()).catch(()=>null)
   ]);
-  Q=q; W=w;
+  Q=q; W=w; ASP=(asp&&asp.ayahs&&asp.ayahs.length===6236)?asp.ayahs:null;
   $('loading').style.display='none';
   renderSurahs(); renderWazaif(); renderContinue();
   show('home');
@@ -301,7 +305,7 @@ const TRANS={
  maududi:{label:'مولانا مودودیؒ',src:'ترجمہ: مولانا سید ابوالاعلیٰ مودودیؒ — ماخذ: AlQuran Cloud (ur.maududi)'},
  kanzuliman:{label:'کنزالایمان — امام احمد رضا خانؒ',src:'ترجمہ: کنزالایمان، امام احمد رضا خانؒ (بریلوی) — ماخذ: AlQuran Cloud (ur.kanzuliman)'},
  mahmudhasan:{label:'شیخ الہند مولانا محمود الحسنؒ',src:'ترجمہ: شیخ الہند مولانا محمود الحسنؒ (دیوبند) — ماخذ: Quran.com (ترجمہ نمبر 151)'},
- junagarhi:{label:'مولانا محمد جوناگڑھیؒ',src:'ترجمہ: مولانا محمد جوناگڑھیؒ (اہل حدیث) — ماخذ: AlQuran Cloud (ur.junagarhi)'},
+ junagarhi:{label:'مولانا محمد جوناگڑھیؒ',src:'ترجمہ: مولانا محمد جوناگڑھیؒ (اہل حدیث) — ماخذ: AhleSunnatPak.com (as-is)'},
  jawadi:{label:'علامہ سید ذیشان حیدر جوادیؒ',src:'ترجمہ: علامہ سید ذیشان حیدر جوادیؒ (اہل تشیع) — ماخذ: AlQuran Cloud (ur.jawadi)'},
  jalandhari:{label:'فتح محمد جالندھریؒ',src:'ترجمہ: فتح محمد جالندھریؒ — ماخذ: AlQuran Cloud (ur.jalandhry) · آڈیو ترجمہ (شمشاد علی خان) بھی یہی ہے، سنا اور لکھا ایک ہے'}
 };
@@ -374,7 +378,7 @@ function openSurah(n, ayahNum){
     `<div class="ayah" id="ayah-${i+1}">
        <div class="ahead"><span class="anum">آیت ${urduNum(i+1)}</span>
        <button class="playbtn" id="play-${a.g}" onclick="playAyah(${a.g})">▶ تلاوت سنیں</button></div>
-       <div class="ar">${a.a}</div>
+       <div class="ar">${dispAr(a)}</div>
        <div class="ur" data-g="${a.g}">${transText(a)}</div>
      </div>`).join('');
   let nav='';
@@ -621,7 +625,7 @@ function nextInQueue(){
 function downloadSurah(){
   const s=curSurah;
   let txt=`${s.name} (${s.en}) — سورۃ نمبر ${s.n}\nترجمہ: مولانا سید ابوالاعلیٰ مودودیؒ\n\n`;
-  s.ayahs.forEach((a,i)=>{ txt+=`(${i+1}) ${a.a}\n${a.u}\n\n`; });
+  s.ayahs.forEach((a,i)=>{ txt+=`(${i+1}) ${dispAr(a)}\n${a.u}\n\n`; });
   const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -673,7 +677,7 @@ function doSearch(){
   html+=matches.slice(0,300).map(m=>
     `<div class="match" onclick="openSurah(${m.s.n},${m.ayah})">
        <div class="ref">${m.s.name} — آیت ${urduNum(m.ayah)}${m.occ>1?` (اس آیت میں ${urduNum(m.occ)} بار)`:''}</div>
-       <div class="ar">${m.a.a}</div>
+       <div class="ar">${dispAr(m.a)}</div>
        <div class="ur">${m.a.u}</div>
      </div>`).join('');
   if(matches.length>300) html+=`<div class="countline">پہلی ۳۰۰ آیات دکھائی گئی ہیں، کل ${urduNum(matches.length)} آیات ہیں۔</div>`;
@@ -869,7 +873,7 @@ async function verifyPhoto(input){
         verdict.matches.map(m=>
           `<div class="match" onclick="openSurah(${m.s.n},${m.ayah})">
              <div class="ref">${m.s.name} — آیت ${urduNum(m.ayah)}</div>
-             <div class="ar">${m.a.a}</div>
+             <div class="ar">${dispAr(m.a)}</div>
              <div class="ur">${m.a.u}</div>
            </div>`).join('')+
         '<div class="ur" style="margin-top:8px">آیت پر کلک کریں تو سورۃ کھل جائے گی۔</div></div>';
