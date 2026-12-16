@@ -7,6 +7,12 @@
 <meta name="description" content="نورِ قرآن — تلاوت، ترجمہ اور وظائفِ نبوی صلى الله عليه وآله وسلم۔ قرآن پاک عربی متن، مولانا مودودی اردو ترجمہ، آڈیو تلاوت اور صحیح بخاری و صحیح مسلم کے مستند وظائف۔">
 <meta name="theme-color" content="#0b4f3a">
 <link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="قرآن و وظائف">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
@@ -915,6 +921,30 @@ if('serviceWorker' in navigator){
   }).catch(()=>{});
 }
 load();
+</script>
+
+<!-- PWA install -->
+<div id="pwaInstall" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#0b4f3a;color:#fff;border:2px solid #c9a227;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:system-ui,Arial,sans-serif;direction:ltr;text-align:left">
+  <div style="display:flex;align-items:center;gap:10px">
+    <img src="icon-192.png" alt="" style="width:44px;height:44px;border-radius:10px">
+    <div style="flex:1;font-size:15px;line-height:1.4"><b>Quran-o-Wazaif App</b><br><span id="pwaInstallText">Mobile par asal app ki tarah install karein — home screen par icon ban jayega.</span></div>
+    <button id="pwaInstallBtn" style="background:#c9a227;color:#0b3d2e;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer">App Install Karein</button>
+    <button id="pwaInstallClose" aria-label="Band karein" style="background:transparent;color:#fff;border:0;font-size:20px;cursor:pointer">✕</button>
+  </div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('pwaInstall'),btn=document.getElementById('pwaInstallBtn'),
+      txt=document.getElementById('pwaInstallText'),close=document.getElementById('pwaInstallClose'),deferred=null;
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  if(standalone||sessionStorage.getItem('pwaInstallDismissed'))return;
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;box.style.display='block';});
+  if(isIOS){txt.textContent='iPhone par: Safari mein neeche Share button dabayein, phir "Add to Home Screen" chunein — icon ban jayega.';btn.style.display='none';box.style.display='block';}
+  btn.addEventListener('click',function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;box.style.display='none';});});
+  close.addEventListener('click',function(){box.style.display='none';sessionStorage.setItem('pwaInstallDismissed','1');});
+  window.addEventListener('appinstalled',function(){box.style.display='none';});
+})();
 </script>
 </body>
 </html>
